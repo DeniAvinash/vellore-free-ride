@@ -3,7 +3,7 @@
 <title>Vellore Free Ride</title>
 <meta name="description" content="Ride anything through the real streets of Vellore, Tamil Nadu. Do jobs, play games, join a festival, or just explore.">
 <meta property="og:title" content="Vellore Free Ride"><meta property="og:description" content="Ride anything through the real streets of Vellore, Tamil Nadu. Do jobs, play games, join a festival, or just explore."><meta property="og:type" content="website"><meta property="og:url" content="https://deniavinash.github.io/vellore-free-ride/"><meta property="og:image" content="https://deniavinash.github.io/vellore-free-ride/share.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#5a1430"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Auto Ride">
+<meta name="theme-color" content="#5a1430"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Free Ride">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@500;700;800&display=swap">
@@ -109,7 +109,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <h1><span lang="ta">வேலூர்</span>Vellore Free Ride</h1>
 <div><p id="intro">The real streets, from the fort to Katpadi. Ride anything, do jobs, play games, or join a festival.</p>
 <button id="go" disabled>Loading map</button><button id="gfx">Graphics</button>
-<small>Touch: pad to steer, Gas and Brake. Keyboard: arrows or WASD, E to get in or out, H horn, M map, Y weather, N things to do, B festivals, G petrol.<br>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Voices are AI-generated with AI4Bharat Indic-TTS; the RJs and films are invented. Animal, train and rain sounds: real recordings by felix.blume, lolamadeus, zwier, esperri, vibe_crc and others (Freesound, CC0, via ESC-50). Nadaswaram: played from shehnai samples in the FluidR3 GM soundfont (<a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a>), modified. All tunes are original. An unofficial game, not connected with any place or business shown. Trees grown with EZ-Tree by Daniel Greenheck (MIT).</small><p id="by">Designed by Deni Avinash</p></div>
+<small>Touch: pad to steer, Gas and Brake. Keyboard: arrows or WASD, E to get in or out, H horn, M map, Y weather, N things to do, B festivals, G petrol.<br>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Voices are AI-generated with AI4Bharat Indic-TTS; the RJs and films are invented. Animal, train and rain sounds: real recordings by felix.blume, lolamadeus, zwier, esperri, vibe_crc and others (Freesound, CC0, via ESC-50). Nadaswaram: played from shehnai samples in the FluidR3 GM soundfont (<a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a>), modified. All tunes are original. An unofficial game, not connected with any place or business shown. Trees grown with EZ-Tree by Daniel Greenheck (MIT).</small><small>This site sends anonymous play statistics and error reports to PostHog to help fix bugs. No cookies, names or exact locations.</small><p id="by">Designed by Deni Avinash</p></div>
 </section>
 <div id="hud" hidden>
 <button id="mini" aria-label="Open map"><canvas width="224" height="224"></canvas></button>
@@ -126,6 +126,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <section id="map" hidden><header><h2>Where to?</h2><button id="mx">Close</button></header>
 <div id="cats"></div><div id="mw"><div id="ms"><div id="mc"><canvas></canvas><div id="pins"></div></div></div><div id="zz"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button></div><div id="mh" aria-live="polite"></div></div><div id="pl"></div>
 <div id="mf"><span id="mi">© OpenStreetMap contributors</span><button id="jump" disabled>Jump there</button></div></section>
+<script>GAME_VERSION="2026-12-29 00:34"</script>
+<script src="stats.js"></script>
 <script src="lib/three.min.js"></script>
 <script src="world.js"></script>
 <script src="decks.js"></script>

@@ -47,7 +47,7 @@ function place(v){v.y=lerp(v.y,HY(v.x,v.z,v.y),.4);v.o.position.set(v.x,v.y,v.z)
 const P={x:-2350,z:2500,y:0,h:0,v:0,foot:false,type:'auto'};let me=null,rides=[],cash=0,found=new Set(),job=null,wp=null,started=false,paused=true,camMode=0,yaw=0,yawT=0,pitch=0,T=0;
 const inp={s:0,g:0,b:0,fx:0,fy:0},keys={};
 const say=(a,b='',t=2600)=>{$('toast').textContent=a;if(b){const s=document.createElement('span');s.textContent=b;$('toast').append(s)}$('toast').style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>$('toast').style.opacity=0,t)};
-const money=n=>{cash+=n;$('cash').textContent='₹'+cash.toLocaleString('en-IN');save()};
+const money=n=>{window.onPay?.(n);cash+=n;$('cash').textContent='₹'+cash.toLocaleString('en-IN');save()};
 const save=()=>{try{localStorage.setItem('vellore-ride',JSON.stringify({cash,found:[...found]}))}catch(e){}};
 
 // ---- player on foot: a figure with moving limbs
@@ -222,5 +222,5 @@ async function boot(st){try{addTractor();
     {const a=parkExtras.own;if(a){const v=ride('amb');Object.assign(v,a);v.y=0;place(v);rides.push(v)}}
     xmasPlan();if(st?.x!=null)goTo(st.x,st.z);else goTo(-2362,2470);if(st?.h!=null)P.h=me.h=st.h;initTodo();festBoot();
     last=performance.now();requestAnimationFrame(frame);$('go').textContent='Start riding';$('go').disabled=false;if(st?.on)go();
-  }catch(e){console.error(e);$('go').textContent='Could not load';$('intro').textContent='The game could not start: '+e.message+'. Reload the page to try again.'}}
+  }catch(e){console.error(e);window.onLoadFail?.(e);$('go').textContent='Could not load';$('intro').textContent='The game could not start: '+e.message+'. Reload the page to try again.'}}
 boot();

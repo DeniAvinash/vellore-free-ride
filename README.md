@@ -27,9 +27,14 @@ Designed by Deni Avinash. This is an unofficial game, not connected with any pla
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL
 - [three.js](https://threejs.org) (MIT)
 - Trees grown with EZ-Tree by Daniel Greenheck (MIT)
+- Anonymous play statistics by [posthog-js](https://github.com/PostHog/posthog-js) (MIT and Apache 2.0)
 - Voices are AI-generated with AI4Bharat Indic-TTS. The radio hosts and films are invented
 - Animal, train and rain sounds from Freesound (CC0), via ESC-50
 - Nadaswaram played from shehnai samples in the FluidR3 GM soundfont ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/us/)), modified
+
+## Privacy
+
+The public site sends anonymous play statistics and error reports to PostHog. No cookies, names or exact locations. Copies run anywhere else send nothing. The code is in `stats.js`.
 
 ## Run it locally
 
