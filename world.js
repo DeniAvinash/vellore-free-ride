@@ -74,7 +74,7 @@ const PLACES=[
 ['Vellore Fort','வேலூர் கோட்டை',-2330,2598],['Jalakandeswarar Temple','ஜலகண்டேஸ்வரர் கோயில்',-2526,2550],['CMC Hospital','சி.எம்.சி மருத்துவமனை',-1990,2187],
 ['Old Bus Stand','பழைய பேருந்து நிலையம்',-2156,2485],['New Bus Stand','புதிய பேருந்து நிலையம்',-1690,1160],['Anna Bazaar','அண்ணா பஜார்',-2150,2850],
 ['Palar Bridge','பாலாறு பாலம்',-1516,700],['Gandhi Nagar','காந்தி நகர்',-1158,-977],['Velocity Cinema','சினிமா',-1610,-578],['Katpadi Junction','காட்பாடி சந்திப்பு',-1640,-2960],
-['VIT Main Gate','வி.ஐ.டி',358,-2575],['VIT Lake','வி.ஐ.டி ஏரி',900,-2690],['Science Centre','அறிவியல் மையம்',1174,860],['Sathuvachari','சத்துவாச்சாரி',372,948],['Kalinjur Lake','கழிஞ்சூர் ஏரி',-2640,-1400],['Town Station','வேலூர் டவுன் நிலையம்',-2960,2386]
+['VIT Main Gate','வி.ஐ.டி',358,-2575],['VIT Lake','வி.ஐ.டி ஏரி',900,-2690],['Science Centre','அறிவியல் மையம்',1174,860],['Sathuvachari','சத்துவாச்சாரி',372,948],['Kalinjur Lake','கழிஞ்சூர் ஏரி',-2640,-1400],['Town Station','வேலூர் டவுன் நிலையம்',-2960,2386],['Green Circle','பசுமை வட்டம்',-1566,1374]
 ].map(p=>({en:p[0],ta:p[1],x:p[2],z:p[3]}));
 
 // ---- data index
@@ -182,11 +182,13 @@ function buildChunk(i,j){
           const U=[u,v,u,v-.25,u+.25,v-.25,u+.25,v];S.quad([L[0][0],y1,L[0][1]],[L[0][0],y0,L[0][1]],[L[1][0],y0,L[1][1]],[L[1][0],y1,L[1][1]],[1,1,1],U);
           const D0=at(o-sw/2,f*(d/2+.05)),D1=at(o+sw/2,f*(d/2+.05)),dk=C(rpick(['#3c3532','#51606b','#5a4334']));L.length;const z0=f>0?[D0,D1]:[D1,D0];G.quad([z0[0][0],2.6,z0[0][1]],[z0[0][0],0,z0[0][1]],[z0[1][0],0,z0[1][1]],[z0[1][0],2.6,z0[1][1]],dk);
           const E0=at(o-sw/2,f*(d/2+1.5)),E1=at(o+sw/2,f*(d/2+1.5)),ak=C(rpick(['#d8262c','#1f7a8c','#f4a900','#2f8f4e','#e4e0d4']));G.quad([D0[0],2.72,D0[1]],[E0[0],2.3,E0[1]],[E1[0],2.3,E1[1]],[D1[0],2.72,D1[1]],ak)}}}}
-  for(const o of b.h){const P=o.P,k=C(o.white?'#fbf8ef':o.k==1?rpick(['#f3e3cf','#e9c9ac','#e7d6bd','#d98f6c']):o.k==2?'#f4ead8':rpick(PAINT)),h=o.lv*3.1;
+  for(const o of b.h){const P=o.P,k=C(o.hue?o.hue:o.white?'#fbf8ef':o.k==1?rpick(['#f3e3cf','#e9c9ac','#e7d6bd','#d98f6c']):o.k==2?'#f4ead8':rpick(PAINT)),h=o.lv*3.1;
     if(o.rf==1){const t=C('#8fa7ad');G.poly(P,o.H,t,3.9,0);rim(G,P,3.5,.42,t);for(let i=0;i<P.length;i+=o.stand?2:Math.max(1,P.length>>2))G.box(P[i][0],0,P[i][1],.25,3.6,.25,'#8b8b88');continue}
+    if(o.mine){ch.col.push(P);continue}
     if(o.church){ch.col.push(P);church(G,P);continue}
     if(o.rf!=2){ch.col.push(P);if(o.H.length)P.holes=o.H}
-    const y=o.rf==2?5:0,H=Math.max(h,y+3.1);facade(G,P,y,H-y,k);rim(G,P,H,.8,k);for(const q of o.H){const Q=area(q)<0?[...q].reverse():q;facade(G,Q,y,H-y,k)}G.poly(P,o.H,C('#cfc3b2'),H,0);if(o.rf==2){G.poly(P,o.H,C('#a99c8c'),5,0)}
+    const y=o.rf==2?5:0,H=Math.max(h,y+3.1);const fac=o.st&&!o.st.shop?(g,p,a,b,c)=>plainWalls(ch.pg??=new Geo(),p,a,b,o):facade;fac(G,P,y,H-y,k);rim(G,P,H,.8,k);for(const q of o.H){const Q=area(q)<0?[...q].reverse():q;fac(G,Q,y,H-y,k)}G.poly(P,o.H,C('#cfc3b2'),H,0);if(o.rf==2){G.poly(P,o.H,C('#a99c8c'),5,0)}
+    if(o.st)(ch.ad??=[]).push(o);
     if(o.k==3){rim(G,P.map(p=>[lerp(p[0],o.c[0],-.01),lerp(p[1],o.c[1],-.01)]),3.1,.9,C(rpick(['#d8262c','#0c4f55','#f4a900','#8e1b6a'])))}}
   for(const p of b.p)RL.on?plantTree(ch,p[0],p[1],G):tree(G,p[0],p[1]);
   for(const[a,c]of b.f){sideWall(T,a,c,0,8.5,4.6,C('#b7a68c'),1);ch.seg.push([a,c,2.6]);const l=Math.hypot(c[0]-a[0],c[1]-a[1]),n=l/2.6|0;for(let i=0;i<n;i++){const t=(i+.5)/n;T.box(lerp(a[0],c[0],t),8.5,lerp(a[1],c[1],t),1.5,1.4,4.6,'#a8967c',{r:-Math.atan2(c[1]-a[1],c[0]-a[0])})}}
@@ -197,6 +199,7 @@ function buildChunk(i,j){
   const g=new THREE.Group(),add=(q,m,sh)=>{if(q.p.length){const x=new THREE.Mesh(q.make(),m);x.castShadow=sh;x.receiveShadow=true;x.matrixAutoUpdate=false;g.add(x)}};
   add(G,M.wall,true);add(S,M.sign,false);add(T,M.stone,true);
   if(lamps.length){const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(lamps,3));const p=new THREE.Points(q,M.glow);p.isLamp=true;g.add(p)}
+  if(ch.ad||ch.pg){const q=ch.pg||new Geo();ch.ad??=[];for(const o of ch.ad)adorn(o,q,g);add(q,M.plain,true)}
   ch.g=g;return ch}
 function placeLamps(){for(const e of W.edges){if(e.c>1)continue;for(let s=20;s<e.len;s+=42){const p=along(e,s),o=e.w/2+1;if(!e.H&&deckH(p.x+p.fz*o,p.z-p.fx*o)>.6)continue;bin(p.x+p.fz*o,p.z-p.fx*o).lamp.push([p.x+p.fz*o,p.z-p.fx*o,Math.atan2(-p.fz,p.fx),e.H?eH(e,s):0])}}}
 function along(e,s){s=clamp(s,0,e.len);let i=1;while(i<e.cum.length-1&&e.cum[i]<s)i++;const a=e.L[i-1],b=e.L[i],l=e.cum[i]-e.cum[i-1]||1,t=(s-e.cum[i-1])/l;return{x:lerp(a[0],b[0],t),z:lerp(a[1],b[1],t),fx:(b[0]-a[0])/l,fz:(b[1]-a[1])/l}}
@@ -209,21 +212,6 @@ function board(scene,lines,x,y,z,r,w,h,bg,fg,posts=true){const t=tex(cv(512,Math
 function landmarks(scene){
   const add=(G,x,z,r=0,m=M.conc||M.plain)=>{const o=new THREE.Mesh(G.make(),m);o.position.set(x,0,z);o.rotation.y=r;o.castShadow=o.receiveShadow=true;scene.add(o);return o};
   W.solid=[];const solid=(x,z,w,d)=>W.solid.push([[x-w/2,z-d/2],[x-w/2,z+d/2],[x+w/2,z+d/2],[x+w/2,z-d/2]]);
-  { // gopuram
-    const G=new Geo(),st='#c8b48f';for(const s of[-1,1])G.box(s*7,0,0,9,9,13,st,{tx:.97,tz:.95});G.box(0,6.2,0,6,2.8,12.6,st);G.box(0,0,0,4.4,6.2,1,'#5b3a22');
-    let w=22,d=12.6,y=9;const cs=['#d9b98a','#cfa877','#dcc19a','#c99f6b','#d9b98a','#cfa877','#e0c69e'];for(let i=0;i<7;i++){const h=3.5-i*.16;G.box(0,y,0,w+.7,.5,d+.7,'#e8d5b0');G.box(0,y+.5,0,w,h-.5,d,cs[i],{tx:.9,tz:.88});
-      const n=9-i;for(let q=0;q<n;q++)for(const s of[-1,1]){const px=(q-(n-1)/2)*w/(n+.2);G.box(px,y+.5,s*(d/2-.05),w/n*.6,h*.72,.9,q%2?'#e6cfa4':'#b98f5e',{tx:.6,tz:.7})}
-      for(const s of[-1,1])for(let q=0;q<3;q++)G.box(s*(w/2-.05),y+.5,(q-1)*d/3.4,.9,h*.7,d/3*.55,'#e6cfa4',{tx:.7,tz:.6});G.box(0,y+.6,0,2.4,h*.75,d*1.02,'#4a3324');y+=h;w*=.86;d*=.83}
-    G.box(0,y,0,w,2.6,d,'#d0a873',{tz:.25});for(let i=-3;i<=3;i++){G.cyl(i*w/7.5,y+2.5,0,.42,.7,'#f0b62a',7,.5);G.cyl(i*w/7.5,y+3.2,0,.3,1.1,'#f0b62a',6,.02)}
-    add(G,-2526,2532);solid(-2526,2532,22,13)}
-  { // church tower beside St John's
-    const G=new Geo(),w='#f6f1e4';G.box(0,0,0,5.5,13,5.5,w);G.box(0,13,0,6,.6,6,'#d9d2c0');G.cyl(0,13.6,0,2.7,6,'#cfd6d6',8,.05);G.box(0,19.4,0,.18,2,.18,'#fff');G.box(0,20.4,0,1,.18,.18,'#fff');for(const r of[0,1,2,3])G.box(Math.sin(r*Math.PI/2)*2.76,7,Math.cos(r*Math.PI/2)*2.76,1.3,3,.1,'#48606b',{r:r*Math.PI/2});add(G,-2668.5,2714);solid(-2668.5,2714,5.5,5.5)}
-  { // VIT arch, near the mapped entrance
-    const n=nearRoad(358,-2608,e=>e.c==2)||{x:358,z:-2600,h:0,e:{w:6}},G=new Geo(),w=n.e.w/2+2.6;for(const s of[-1,1]){G.box(s*w,0,0,2.4,9,2.6,'#e9dfcd');G.box(s*w,9,0,3,.6,3.2,'#c56b3c')}G.box(0,7.2,0,w*2,2.2,1.8,'#f4ecdd');add(G,n.x,n.z,n.h);const b=board(scene,['VIT  VELLORE','வி.ஐ.டி வேலூர்'],n.x,7.3,n.z,n.h,Math.min(10,w*1.8),2,'#173f7a','#fff',false);b.children[0].position.z=1;b.children[1].position.z=-1;
-    for(const s of[-1,1])solid(n.x+Math.cos(n.h)*s*w,n.z-Math.sin(n.h)*s*w,2.4,2.6)}
-  { // Katpadi station front
-    const G=new Geo();G.box(0,0,0,46,5.5,9,'#f3d9a4');G.box(0,5.5,0,48,.6,11,'#a8452c');G.box(0,5.5,0,14,5,9.4,'#f7e6bf');G.box(0,10.5,0,15,.6,10.4,'#a8452c');for(let i=-5;i<=5;i++){G.box(i*4,0,5.2,.7,4.6,.7,'#fff3d6');G.box(i*4,.9,4.55,2.2,2.6,.1,'#4c5a60')}G.box(0,4.6,5.6,44,.4,2.4,'#d9c08c');
-    const x=-1625,z=-2992;add(G,x,z);solid(x,z,46,9.5);board(scene,['காட்பாடி சந்திப்பு','KATPADI JN'],x,5.9,z+4.9,0,12,4,'#ffd21c','#17130a',false)}
   // name boards by the nearest road
-  for(const p of PLACES){if(p.en=='Hill Fort'){p.rx=p.x;p.rz=p.z;p.rh=0;continue}const n=nearRoad(p.x,p.z,e=>e.ok&&!e.el);if(!n)continue;p.rx=n.x;p.rz=n.z;p.rh=n.h;const o=n.e.w/2+2.2,s=p.en[0]=='J'?-1:1;board(scene,[p.ta,p.en],n.x+Math.cos(n.h)*o*s,2.6,n.z-Math.sin(n.h)*o*s,n.h+Math.PI,4.2,1.7,'#0b6b3a','#fff')}
+  for(const p of PLACES){if(p.en=='Hill Fort'){p.rx=p.x;p.rz=p.z;p.rh=0;continue}const n=nearRoad(p.x,p.z,e=>e.ok&&!e.el);if(!n)continue;p.rx=n.x;p.rz=n.z;p.rh=n.h;if(p.en[0]=='J'||p.en=='CMC Hospital'||p.en=='VIT Main Gate'||p.en=='Green Circle'||p.en=='Science Centre'||p.en=='Vellore Fort')continue;const o=n.e.w/2+2.2,s=p.en[0]=='J'?-1:1;board(scene,[p.ta,p.en],n.x+Math.cos(n.h)*o*s,2.6,n.z-Math.sin(n.h)*o*s,n.h+Math.PI,4.2,1.7,'#0b6b3a','#fff')}
 }

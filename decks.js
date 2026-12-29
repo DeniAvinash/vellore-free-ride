@@ -19,7 +19,7 @@ function underSigns(scene){const x=-1645.9,z=-2806,r=.09,G=new Geo(),q=(u,v)=>[x
   for(const s of[-1,1]){const p=q(s*7.4,-.25);G.box(p[0],0,p[1],.32,8.2,.32,'#7b7b78',{r});(DK.sol??=[]).push(rectAt(p[0],p[1],0,.5,.5))}const c=q(0,-.25);G.box(c[0],7.9,c[1],15.1,.3,.3,'#7b7b78',{r});G.box(c[0],5.3,c[1],13.6,2.4,.14,'#8d9390',{r});const m=new THREE.Mesh(G.make(),M.plain);m.castShadow=true;scene.add(m);
   const a=q(-3.45,0),b=q(3.45,0);board(scene,['← காட்பாடி சந்திப்பு','← KATPADI JN','Below flyover'],a[0],5.3,a[1],r,6.7,2.4,'#0b6b3a','#fff',false);board(scene,['வி.ஐ.டி ↑','VIT, CHITTOOR ↑','Over flyover'],b[0],5.3,b[1],r,6.7,2.4,'#0b6b3a','#fff',false);
   board(scene,['காட்பாடி சந்திப்பு ↑','KATPADI JN ↑'],-1743.5,2.6,-2925,0,4,1.7,'#0b6b3a','#fff')}
-function planDecks(){underRoad();const hits=[];for(const r of W.roads){if(!r.br||r.c>1)continue;let x=0;for(let i=1;i<r.L.length&&!x;i++)for(const l of W.rail){for(let j=1;j<l.length;j++)if(crossSeg(r.L[i-1],r.L[i],l[j-1],l[j])){x=1;break}if(x)break}if(x){r.over=1;hits.push(r)}}
+function planDecks(){underRoad();const hits=[];for(const r of W.roads){if(!r.br||r.c>1)continue;let x=0;for(let i=1;i<r.L.length&&!x;i++)for(const l of W.rail){for(let j=1;j<l.length;j++)if(crossSeg(r.L[i-1],r.L[i],l[j-1],l[j])){x=1;break}if(x)break}if(!x&&r.L.some((p,i)=>i&&segGap({a:r.L[i-1],b:p},-1566,1374)<34)&&r.L.reduce((s,p,i)=>s+(i?Math.hypot(p[0]-r.L[i-1][0],p[1]-r.L[i-1][1]):0),0)>300)x=1;if(x){r.over=1;hits.push(r)}}
   // the Katpadi bridge carries both directions, though it is drawn as one line
   for(const r of hits)if(Math.hypot(r.L[0][0]+1677,r.L[0][1]+3135)<40){r.ow=0;r.w=11}
   // finer points near the bridges, so ramps curve smoothly

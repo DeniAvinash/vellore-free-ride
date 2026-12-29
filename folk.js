@@ -72,18 +72,24 @@ let robeReal=function(g,kind,c,k2,sk){const v=kind=='priest';shoes(g,v?sk:'#1c16
   else{g.pt=6;for(const s of[-1,1])g.sheet((u,w)=>{const L=[[.115,.10,.182],[.11,.7,.160],[.11,1.15,.148],[.105,1.38,.085],[.085,1.455,0],[.09,1.40,-.095],[.11,1.1,-.140]],q=Math.min(5,Math.floor(u*6+1e-6)),f=u*6-q;return[s*lerp(L[q][0],L[q+1][0],f)+(w-.5)*.09,lerp(L[q][1],L[q+1][1],f),lerp(L[q][2],L[q+1][2],f)]},8,2,k2,{ctr:[0,1,0]});face(g,sk,{beard:1});g.pt=0;g.sheet((u,w)=>{const a=lerp(-.2,Math.PI+.2,u),b=lerp(-1.3,-.24,w);return[Math.cos(a)*Math.cos(b)*.070,1.61+Math.sin(b)*.135,.012+Math.sin(a)*Math.cos(b)*.100]},9,3,'#dedad2',{ctr:[0,1.6,0]});g.sheet((u,w)=>{const a=u*TAU,q=w*1.57;return[Math.cos(q)**.6*Math.cos(a)*.099,1.675+Math.sin(q)*.085,-.004+Math.cos(q)**.6*Math.sin(a)*.115]},12,4,'#ffffff',{ctr:[0,1.6,0]})}};
 Geo.prototype.box0c=function(x,y,z,sx,sy,k){k=C(k);const X=sx/2;this.quad([x-X,y+sy,z],[x-X,y,z],[x+X,y,z],[x+X,y+sy,z],k)};
 // ---- the walk, drawn by the graphics chip: hip, knee and shoulder joints
-function folkMat(){const m=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});m.onBeforeCompile=s=>{s.vertexShader='attribute vec2 limb;attribute vec2 gait;varying vec3 vO;varying float vP;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
- vO=position;vP=uv.x;{float w=abs(limb.x),st=gait.y,ph=gait.x+(limb.x<0.?3.14159:0.);
+function folkMat(){const m=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});m.onBeforeCompile=s=>{s.vertexShader='attribute vec2 limb;attribute vec2 gait;varying vec3 vO;varying float vP;varying float vTone;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ vO=position;vP=uv.x;
+#ifdef USE_INSTANCING
+ vTone=fract(length(instanceMatrix[1].xyz)*41.);
+#else
+ vTone=.5;
+#endif
+ {float w=abs(limb.x),st=gait.y,ph=gait.x+(limb.x<0.?3.14159:0.);
  if(limb.y>1.){float a=-sin(ph)*.50*st*w,e=(.10+.42*max(0.,-sin(ph)))*min(st,1.2);vec2 p=vec2(transformed.z,transformed.y);if(p.y<1.12){vec2 q=p-vec2(0.,1.12);float c=cos(e),k=sin(e);p=vec2(0.,1.12)+vec2(q.x*c-q.y*k,q.x*k+q.y*c);}vec2 q=p-vec2(0.,limb.y);float c=cos(a),k=sin(a);p=vec2(0.,limb.y)+vec2(q.x*c-q.y*k,q.x*k+q.y*c);transformed.z=p.x;transformed.y=p.y;}
  else if(limb.y>.1){float a=sin(ph)*.46*st*w,e=-max(0.,cos(ph+.35))*1.0*min(st,1.25)*step(.9,w);vec2 p=vec2(transformed.z,transformed.y);if(p.y<.49){vec2 q=p-vec2(0.,.49);float c=cos(e),k=sin(e);p=vec2(0.,.49)+vec2(q.x*c-q.y*k,q.x*k+q.y*c);}vec2 q=p-vec2(0.,limb.y);float c=cos(a),k=sin(a);p=vec2(0.,limb.y)+vec2(q.x*c-q.y*k,q.x*k+q.y*c);transformed.z=p.x;transformed.y=p.y;}
  transformed.y-=.028*st*abs(sin(gait.x));}`);
-  s.fragmentShader='varying vec3 vO;varying float vP;\n'+s.fragmentShader.replace('#ifndef WX_LAKE',`{float d=smoothstep(26.,7.,vViewPosition.z);vec3 k=diffuseColor.rgb;
+  s.fragmentShader='varying vec3 vO;varying float vP;varying float vTone;\n'+s.fragmentShader.replace('#ifndef WX_LAKE',`{float d=smoothstep(26.,7.,vViewPosition.z);vec3 k=diffuseColor.rgb;
  if(vP>.5&&vP<1.5){vec2 q=abs(fract(vec2(vO.x*17.+vO.z*9.,vO.y*19.))-.5);k*=1.-.26*d*(smoothstep(.40,.46,q.x)+smoothstep(.40,.46,q.y))+.05;}
  else if(vP>1.5&&vP<2.2){float b=1.-smoothstep(.072,.078,vO.y);vec2 g=vec2(atan(vO.x,vO.z)*3.18,vO.y*17.);g.x+=.5*mod(floor(g.y),2.);float o=1.-smoothstep(.13,.19,length(fract(g)-.5));k=mix(k,vec3(.62,.36,.06),max(b*.9,o*.55*d*step(.12,vO.y)));}
  else if(vP>2.2&&vP<2.8){vec2 g=vec2(atan(vO.x,vO.z)*4.14,vO.y*24.);float o=1.-smoothstep(.12,.2,length(fract(g)-.5));k=mix(k,k*.35+vec3(.45),o*.5*d);}
  else if(vP>2.8&&vP<3.5)k*=.86+.28*wxn(vec2(vO.x*70.+vO.z*40.,vO.y*60.));
  if(vP>.5&&vP<3.5||vP>5.5){float f=wxn(vec2(vO.x*13.+vO.z*11.,vO.y*7.))-.5;k*=1.+f*.34*d;normal=normalize(normal+vec3(f*.55,f*.25,0.)*d);}
- if(vP>3.5&&vP<4.5){float r=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),2.5);totalEmissiveRadiance+=k*vec3(.34,.12,.05)*r*.6;}
+ if(vP>3.5&&vP<4.5){k*=mix(vec3(.62,.56,.52),vec3(1.34,1.42,1.5),vTone);float r=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),2.5);totalEmissiveRadiance+=k*vec3(.34,.12,.05)*r*.6;}
  if(vP>4.5&&vP<5.5)k*=.8+.9*pow(max(0.,normal.y),6.);
  k*=.72+.28*smoothstep(.0,.55,vO.y);diffuseColor.rgb=k;}
 #ifndef WX_LAKE`)};return m}
