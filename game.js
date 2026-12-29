@@ -195,20 +195,32 @@ $('brad').onclick=()=>{audio();tune((radio+1)%3);$('brad').textContent=['Radio',
 
 // ---- loop
 let last=0,fps=[],acc={m:0,t:0};
-function frame(now){requestAnimationFrame(frame);if(document.hidden)return;let dt=clamp((now-last)/1000,0,.05);last=now;if(paused&&started)return engine();tick(dt);rn.render(scene,cam);
-  fps.push(now);if(fps.length>70){const f=70000/(now-fps[0]);fps=[];if(f<24&&PR>1){PRX=PR=Math.max(1,PR-.25);frame.ok=0;rn.setPixelRatio(PR);size()}else if(f<18&&RL.on&&!frame.hint&&!rn.shadowMap.enabled){frame.hint=1;say('Running slowly?','Choose Low graphics on the home screen',4200)}else if(f<20&&rn.shadowMap.enabled){rn.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}
-function tick(dt){T+=dt;tod=(tod+dt/45)%24;
+let slips=0;
+function frame(now){requestAnimationFrame(frame);if(document.hidden)return;let dt=clamp((now-last)/1000,0,.25);last=now;if(paused&&started){fps=[];return engine()}try{tick(dt)}catch(e){if(slips++<3)setTimeout(()=>{throw e})}rn.render(scene,cam);
+  fps.push(now);if(fps.length>70||fps.length>5&&now-fps[0]>3500){const f=(fps.length-1)*1000/(now-fps[0]);fps=[];if(f<24&&PR>1){PRX=PR=Math.max(1,PR-(f<14?1:.25));frame.ok=0;rn.setPixelRatio(PR);size()}else if(f<18&&RL.on&&!frame.hint&&!rn.shadowMap.enabled){frame.hint=1;if(!GM&&started)sheet('Running slowly?',[{t:'Switch to Low graphics',d:'Smoother on this device. Your cash is kept, the ride starts again',f:()=>{setGfx('low');location.reload()}},{t:'Keep High graphics',d:'You can change this on the home screen',f:()=>setGfx('high')}])}else if(f<20&&rn.shadowMap.enabled){rn.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}
+function tick(dt){const n=Math.max(1,Math.ceil(dt/.05-.01));for(let i=0;i<n;i++)sim(dt/n);show(dt)}
+function sim(dt){T+=dt;tod=(tod+dt/45)%24;
   if(started){if(GM)gameStep(dt);else{P.foot?walk(dt):drive(dt);jobs(dt);fuelStep(dt)}}festStep(dt);hillFlag();
-  trainStep(dt);gateStep(dt);traffic(dt);people(dt);riverStep(dt);partyStep(dt);gamesStep(dt);flagStep();posterM.emissiveIntensity=night*.8;{const f=Math.sin(T*15)>0;FL&&(FL[0].color.set(f?'#ff2020':'#4a0c0c'),FL[1].color.set(f?'#101c50':'#3a6bff'));for(const r of rides)if(r.b.lt)for(const x of r.b.lt)x.visible=siren.on&&r==me&&!P.foot}chunks(1);treesStep();
+  trainStep(dt);gateStep(dt);traffic(dt);people(dt);riverStep(dt);partyStep(dt);gamesStep(dt)}
+function show(dt){flagStep();posterM.emissiveIntensity=night*.8;{const f=Math.sin(T*15)>0;FL&&(FL[0].color.set(f?'#ff2020':'#4a0c0c'),FL[1].color.set(f?'#101c50':'#3a6bff'));for(const r of rides)if(r.b.lt)for(const x of r.b.lt)x.visible=siren.on&&r==me&&!P.foot}chunks(1);treesStep();
   if(GM)GM.cam(dt);else if(started)camera(dt);else{const a=2.5+Math.sin(T*.13)*.5,d=7.4,y=P.y;cam.position.set(P.x+Math.sin(P.h+a)*d,y+1.7,P.z+Math.cos(P.h+a)*d);cam.lookAt(P.x,y+(cam.aspect<1?1.5:1.1),P.z);yawT=P.h}
   folkStep();wxStep(dt);sky(P.x,P.z);dome.position.copy(cam.position);const f=P.foot?yawT:P.h;head.position.set(P.x+Math.sin(f)*1.2,P.y+1.3,P.z+Math.cos(f)*1.2);head.target.position.set(P.x+Math.sin(f)*22,P.y,P.z+Math.cos(f)*22);if(P.foot)head.intensity=0;
   for(const r of rides)r.o.visible=Math.hypot(r.x-P.x,r.z-P.z)<450;
   engine();music();street(dt);acc.m-=dt;acc.t-=dt;if(started&&acc.m<0){acc.m=.07;mini()}
   if(acc.t<0){acc.t=.3;doTags();if(started){let b=null,d=1e9;for(const p of PLACES){const q=Math.hypot(p.x-P.x,p.z-P.z);if(q<d){d=q;b=p}}roadTxt((roadNow&&roadNow.d<25&&roadNow.e.n?roadNow.e.n+', ':'')+(d<900?'near '+b.en:'Vellore'));const h=tod|0,m=(tod%1*60|0);$('clock').textContent=((h+11)%12+1)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm');if(P.foot){const r=closest();$('use').textContent=r?'Get in '+SP[r.type].s:'Get in';$('use').classList.toggle('dn',!!r);$('use').classList.toggle('no',!r)}else $('use').classList.remove('dn','no')}}
   if(started&&!GM)$('speed').textContent=P.foot?'On foot':Math.round(Math.abs(P.v)*3.6)+' km/h'}
-function go(){if(started)return;audio();if(AC&&AC.state=='suspended')AC.resume();started=true;paused=false;$('start').hidden=true;$('hud').hidden=false;camera(.01,true);money(0);say('வணக்கம்!','Stop beside a yellow ring to pick up a fare',4200)}
-$('go').onclick=go;$('gfx').textContent='Graphics: '+(RL.on?'High':'Low');$('gfx').onclick=()=>{try{localStorage.setItem('vellore-gfx',RL.on?'low':'high')}catch(e){}$('gfx').textContent='Changing…';location.reload()};setSfx(sfxOn);
+function go(){if(started)return;audio();if(AC&&AC.state=='suspended')AC.resume();started=true;paused=false;$('start').hidden=true;$('hud').hidden=false;camera(.01,true);money(0);const tch=matchMedia('(pointer:coarse)').matches;say('வணக்கம்!',tch?'Hold Gas to ride. Drag the round pad to steer':'Hold the up arrow to ride. Left and right to steer',5200);setTimeout(()=>{if(!paused&&!GM&&!TSK&&!job)say('Yellow rings are fares','Stop beside one to pick up a passenger',4200)},14000)}
+$('go').onclick=go;$('gfx').textContent='Graphics: '+(RL.on?'High':'Low');$('gfx').onclick=()=>{setGfx(RL.on?'low':'high');$('gfx').textContent='Changing…';location.reload()};setSfx(sfxOn);
 
+const setGfx=v=>{try{localStorage.setItem('vellore-gfx',v);return localStorage.getItem('vellore-gfx')==v}catch(e){return false}};
+// time a few real frames before play starts, and settle on a picture this device can keep up with
+async function suit(){let pick;try{pick=localStorage.getItem('vellore-gfx')}catch(e){}const gl=rn.getContext(),px=new Uint8Array(4),one=async()=>{await new Promise(r=>setTimeout(r));const t=performance.now();tick(.016);rn.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t};
+  const med=async()=>{await one();const a=[await one(),await one(),await one()].sort((a,b)=>a-b);return a[1]};let ms=await med();window.SPEED={ms:Math.round(ms)};if(ms<45||pick=='high')return;
+  if(PR>1){PRX=PR=1;rn.setPixelRatio(1);size();ms=await med()}if(ms>45){rn.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});ms=await med()}window.SPEED.eased=Math.round(ms);
+  if(ms>60&&RL.on&&!pick&&setGfx('low')){$('go').textContent='Tuning for this device';location.reload();await new Promise(()=>{})}
+  if(ms>70&&!RL.on){PRX=PR=.75;rn.setPixelRatio(.75);size()}}
+// if the device drops the 3D picture, say so instead of leaving a frozen screen
+$('c').addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>{if(!rn.getContext().isContextLost()||document.hidden)return;window.onLost?.();if(started)sheet('The picture stopped',[{t:'Reload the game',d:'This device ran out of graphics memory. Low graphics may help. Your cash is kept',f:()=>location.reload()},{t:'Reload in Low graphics',d:'Lighter and steadier',f:()=>{setGfx('low');location.reload()}}])},2000)});
 // ---- boot
 async function boot(st){try{addTractor();
     const r=await fetch('map.json');if(!r.ok)throw Error('map '+r.status);let txt='';if(r.body&&r.body.getReader){const rd=r.body.getReader(),td=new TextDecoder();let n=0;for(;;){const{done,value}=await rd.read();if(done)break;n+=value.length;txt+=td.decode(value,{stream:true});$('go').textContent='Loading map '+Math.min(99,n/MAPSIZE*100|0)+'%'}txt+=td.decode()}else txt=await r.text();
@@ -221,6 +233,6 @@ async function boot(st){try{addTractor();
     for(const q of['Palar Bridge','Sathuvachari','Town Station','CMC Hospital']){const p=PLACES.find(p=>p.en==q);if(p?.rx==null)continue;for(let t=0;t<30;t++){const a=t*2.4,n=nearRoad(p.rx+Math.cos(a)*(45+t*4),p.rz+Math.sin(a)*(45+t*4),e=>e.ok&&!e.H&&e.w>=5&&e.len>20);if(!n)continue;const o=n.e.w/2+1.7,x=n.x+Math.cos(n.h)*o,z=n.z-Math.sin(n.h)*o,at=k=>[x+Math.sin(n.h)*k,z+Math.cos(n.h)*k];if([-3.6,-1.8,0,1.8,3.4].some(k=>occupied(...at(k))||offRoadBy(...at(k))<1)||rides.some(r=>Math.hypot(r.x-x,r.z-z)<8))continue;const v=ride('tractor');Object.assign(v,{x,z,h:n.h,y:HH(x,z)});place(v);rides.push(v);break}}
     {const a=parkExtras.own;if(a){const v=ride('amb');Object.assign(v,a);v.y=0;place(v);rides.push(v)}}
     xmasPlan();if(st?.x!=null)goTo(st.x,st.z);else goTo(-2362,2470);if(st?.h!=null)P.h=me.h=st.h;initTodo();festBoot();
-    last=performance.now();requestAnimationFrame(frame);$('go').textContent='Start riding';$('go').disabled=false;if(st?.on)go();
+    if(!st?.on)await suit().catch(()=>{});last=performance.now();requestAnimationFrame(frame);$('go').textContent='Start riding';$('go').disabled=false;if(st?.on)go();
   }catch(e){console.error(e);window.onLoadFail?.(e);$('go').textContent='Could not load';$('intro').textContent='The game could not start: '+e.message+'. Reload the page to try again.'}}
 boot();

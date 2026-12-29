@@ -2,7 +2,7 @@
 // Nothing is stored on the player's device, and no names, cookies or exact locations are sent.
 (()=>{const KEY='phc_wyu5RvXXg7Ch6HP2btWY5EJv6zTWubbmLtnYLzDCzGzs',HOST='https://us.i.posthog.com',LIVE=location.hostname=='deniavinash.github.io'||window.STATS_TEST;
 const t0=performance.now(),secs=t=>Math.round((performance.now()-t)/1000),safe=(f,d=null)=>{try{return f()}catch(e){return d}};
-let ph=null,q=[],began=0,ended=0,left=60,seen={},pend=null,j0=0,g0=0,lastV='',nErr=0;
+let ph=null,q=[],began=0,ended=0,left=60,seen={},pend=null,j0=0,g0=0,lastV='',nErr=0,taps=0,far_=0,p0=null;addEventListener('pointerdown',()=>{if(began)taps++},true);
 const doing=()=>safe(()=>GM?'game '+GM.k:TSK?'job '+TSK.k:FE?'festival '+FE.k:started?(P.foot?'walking':'riding'):'start screen','loading');
 const ctx=()=>({doing:doing(),vehicle:safe(()=>P.foot?'on foot':P.type),near:safe(()=>$('road').textContent),graphics:safe(()=>RL.on?'high':'low'),weather:safe(()=>WX.k),minutes:began?+(secs(began)/60).toFixed(1):0});
 const send=(n,p={})=>{if(!LIVE)return;ph?safe(()=>ph.capture(n,p)):q.push([n,p])};
@@ -28,10 +28,11 @@ function hook(){
   on('gfx',()=>send('setting_changed',{setting:'graphics'}));
   // a light check now and then: places found, an empty tank, and how smoothly it runs
   let nf=safe(()=>found.size,0),dry=0,fr=0,ft=0,sent=0;const tickF=()=>{fr++;requestAnimationFrame(tickF)};requestAnimationFrame(tickF);
-  setInterval(()=>{if(!began||document.hidden){fr=0;ft=performance.now();return}safe(()=>{if(found.size>nf){nf=found.size;send('place_found',{place:[...found].pop(),found:nf})}const d=me.fuel===0;if(d&&!dry)send('petrol_empty',{vehicle:me.type});dry=d});
-    const s=(performance.now()-ft)/1000,m=secs(began);if(ft&&(sent==0&&m>=30||sent==1&&m>=300)){sent++;send('performance',{fps:Math.round(fr/s),sharpness:safe(()=>PR),shadows:safe(()=>rn.shadowMap.enabled),graphics:safe(()=>RL.on?'high':'low'),after_seconds:m})}fr=0;ft=performance.now()},3000);
+  setInterval(()=>{if(!began||document.hidden){fr=0;ft=performance.now();return}safe(()=>{p0??=[P.x,P.z];far_=Math.max(far_,Math.round(Math.hypot(P.x-p0[0],P.z-p0[1])));if(found.size>nf){nf=found.size;send('place_found',{place:[...found].pop(),found:nf})}const d=me.fuel===0;if(d&&!dry)send('petrol_empty',{vehicle:me.type});dry=d});
+    const s=(performance.now()-ft)/1000,m=secs(began);if(ft&&(sent==0&&m>=8||sent==1&&m>=45||sent==2&&m>=300)){sent++;send('performance',{fps:Math.round(fr/s*10)/10,taps,furthest_metres:far_,frame_ms:window.SPEED?.ms,sharpness:safe(()=>PR),shadows:safe(()=>rn.shadowMap.enabled),graphics:safe(()=>RL.on?'high':'low'),after_seconds:m})}fr=0;ft=performance.now()},3000);
   report()}
-const bye=()=>{if(ended)return;ended=1;const p={minutes:began?+(secs(began)/60).toFixed(1):0,started:!!began,...ctx(),cash:safe(()=>cash),places_found:safe(()=>found.size)};if(ph)safe(()=>ph.capture('session_ended',p,{transport:'sendBeacon',send_instantly:true}))};
+window.onLost=()=>send('graphics_lost',ctx());
+const bye=()=>{if(ended)return;ended=1;const p={minutes:began?+(secs(began)/60).toFixed(1):0,started:!!began,...ctx(),taps,furthest_metres:far_,frame_ms:window.SPEED?.ms,sharpness:safe(()=>PR),cash:safe(()=>cash),places_found:safe(()=>found.size)};if(ph)safe(()=>ph.capture('session_ended',p,{transport:'sendBeacon',send_instantly:true}))};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bye();else ended=0});addEventListener('pagehide',bye);
 // a way for players to tell us about things that go wrong without an error
 function report(){const t=document.getElementById('tools');if(!t)return;const b=document.createElement('button');b.className='t';b.id='brep';b.textContent='Report a problem';t.append(b);
@@ -42,7 +43,7 @@ function report(){const t=document.getElementById('tools');if(!t)return;const b=
   s.querySelector('form').onsubmit=e=>{e.preventDefault();const v=box.value.trim();if(!v)return;send('problem_reported',{message:v,...ctx(),x:safe(()=>Math.round(P.x)),z:safe(()=>Math.round(P.z)),screen:innerWidth+'x'+innerHeight});shut_();safe(()=>say('Thank you!','Your report has been sent',2400))}}
 function lib(){if(!LIVE)return;const s=document.createElement('script');s.src='lib/posthog.js';s.async=true;window.posthog=Object.assign([],{__SV:1,_i:[[KEY,{api_host:HOST,cookieless_mode:'always',person_profiles:'never',respect_dnt:true,opt_out_useragent_filter:!!window.STATS_TEST,autocapture:false,rageclick:false,capture_pageview:true,capture_pageleave:false,capture_heatmaps:false,capture_dead_clicks:false,capture_performance:false,capture_exceptions:false,disable_session_recording:true,disable_surveys:true,advanced_disable_flags:true,disable_external_dependency_loading:true,loaded(p){ph=p;p.register&&p.register({game_version:window.GAME_VERSION||'?'});for(const a of q)a[0]=='!'?safe(()=>p.captureException(a[1],a[2])):safe(()=>p.capture(a[0],a[1]));q=[]}},undefined]]});document.head.append(s)}
 // wait for the game to finish loading, so this never slows it down
-const b=document.getElementById('go');let n=0;const w=setInterval(()=>{n++;const t=b.textContent;if(t=='Start riding'||began){clearInterval(w);hook();send('game_loaded',{seconds:secs(t0),graphics:safe(()=>RL.on?'high':'low'),touch:matchMedia('(pointer:coarse)').matches,installed:matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||!!navigator.standalone});lib()}
+const b=document.getElementById('go');let n=0;const w=setInterval(()=>{n++;const t=b.textContent;if(t=='Start riding'||began){clearInterval(w);hook();send('game_loaded',{frame_ms:window.SPEED?.ms,frame_ms_after:window.SPEED?.eased,seconds:secs(t0),graphics:safe(()=>RL.on?'high':'low'),touch:matchMedia('(pointer:coarse)').matches,installed:matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||!!navigator.standalone});lib()}
   else if(t=='Could not load'||n==40&&!safe(()=>rn)){clearInterval(w);if(t!='Could not load'){const gl=safe(()=>!!document.createElement('canvas').getContext('webgl2'));b.textContent='Could not start';document.getElementById('intro').textContent=gl?'Something went wrong. Reload the page to try again.':'This browser cannot show 3D graphics. Try another browser or device.';send('load_failed',{message:gl?'game script stopped':'no 3D graphics'})}lib()}
   else if(n==360)send('load_slow',{stage:t})},250);
 })();
