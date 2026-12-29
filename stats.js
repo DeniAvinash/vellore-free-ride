@@ -31,6 +31,7 @@ function hook(){
   setInterval(()=>{if(!began||document.hidden){fr=0;ft=performance.now();return}safe(()=>{p0??=[P.x,P.z];far_=Math.max(far_,Math.round(Math.hypot(P.x-p0[0],P.z-p0[1])));if(found.size>nf){nf=found.size;send('place_found',{place:[...found].pop(),found:nf})}const d=me.fuel===0;if(d&&!dry)send('petrol_empty',{vehicle:me.type});dry=d});
     const s=(performance.now()-ft)/1000,m=secs(began);if(ft&&(sent==0&&m>=8||sent==1&&m>=45||sent==2&&m>=300)){sent++;send('performance',{fps:Math.round(fr/s*10)/10,taps,furthest_metres:far_,frame_ms:window.SPEED?.ms,sharpness:safe(()=>PR),shadows:safe(()=>rn.shadowMap.enabled),graphics:safe(()=>RL.on?'high':'low'),after_seconds:m})}fr=0;ft=performance.now()},3000);
   report()}
+let zm=0;window.onZoom=()=>{if(!zm++)send('page_zoomed',ctx())};
 window.onLost=()=>send('graphics_lost',ctx());
 const bye=()=>{if(ended)return;ended=1;const p={minutes:began?+(secs(began)/60).toFixed(1):0,started:!!began,...ctx(),taps,furthest_metres:far_,frame_ms:window.SPEED?.ms,sharpness:safe(()=>PR),cash:safe(()=>cash),places_found:safe(()=>found.size)};if(ph)safe(()=>ph.capture('session_ended',p,{transport:'sendBeacon',send_instantly:true}))};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bye();else ended=0});addEventListener('pagehide',bye);
