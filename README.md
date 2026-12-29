@@ -16,9 +16,9 @@ Works on phones and computers. Nothing to install.
 | Horn | Horn | H |
 | Map | Tap the small map | M |
 | Things to do | To do | N |
-| Festivals | Festivals | B |
-| Petrol | Petrol gauge | G |
-| Weather | Weather button | Y |
+| Festivals | Menu, Festivals | B |
+| Petrol | Menu, Petrol | G |
+| Weather | Menu, Weather | Y |
 
 ## Credits
 
