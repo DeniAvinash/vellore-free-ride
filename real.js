@@ -16,7 +16,7 @@ const SURF={
   vec3 N=normalize(vec3((e.x-.5)*1.5,1.,(e.y-.5)*1.5));normal=normalize((viewMatrix*vec4(N,0.)).xyz);`],
  // tarmac: stones, patches, worn wheel tracks, dust along the edges
  road:['sRoad','sDirt',`
-  vec2 g1=vWx.xz/4.;float m1=wxn(vWx.xz*.07),m2=wxn(vWx.xz*.55+4.),ax=abs(vS.x*2.-1.),df=smoothstep(130.,30.,vViewPosition.z);vec3 a=texture2D(sRoad,g1).xyz,b=texture2D(sRoad,mat2(.8,.6,-.6,.8)*vWx.xz/9.7).xyz,e=mix(a,b,.3+.3*m1);
+  vec2 g1=vWx.xz/4.;float m1=wxn(vWx.xz*.07),m2=wxn(vWx.xz*.55+4.),ax=abs(vS.x*2.-1.),df=smoothstep(130.,30.,vViewPosition.z);if(vColor.r>.125&&ax+(wxn(vWx.xz*1.15)-.5)*.17+(wxn(vWx.xz*.31+7.)-.5)*.09>.95)discard;vec3 a=texture2D(sRoad,g1).xyz,b=texture2D(sRoad,mat2(.8,.6,-.6,.8)*vWx.xz/9.7).xyz,e=mix(a,b,.3+.3*m1);
   float wh=exp(-pow((ax-.46)*6.5,2.)),dust=smoothstep(.72,1.02,ax+(m2-.5)*.34);float patchy=smoothstep(.60,.615,wxn(floor(vWx.xz*vec2(.16,.11)+m2*.05)*3.7))*.0;
   vec3 k=vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.12,1.13,1.2)*(-.12+2.75*e.b)*(.84+.42*m1)*(1.-.12*wh);k=mix(k,vec3(.235,.175,.115)*(.4+1.2*texture2D(sDirt,vWx.xz/3.).b),dust*.6*step(.001,ax));diffuseColor.rgb=k;
   vec3 N=normalize(vec3((e.x-.5)*1.7,1.,(e.y-.5)*1.7));normal=normalize((viewMatrix*vec4(N,0.)).xyz);
