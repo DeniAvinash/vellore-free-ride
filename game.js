@@ -1,7 +1,7 @@
 // Game: rides, traffic, fares, camera, controls, sky, sound.
 const $=i=>document.getElementById(i), MAPSIZE=2819144;
-const rn=new THREE.WebGLRenderer({canvas:$('c'),antialias:!RL.on,powerPreference:'high-performance'});
-let PR=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?RL.on?1.75:2:1.75),PRX=PR;rn.setPixelRatio(PR);rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFShadowMap;
+const rn=new THREE.WebGLRenderer({canvas:$('c'),antialias:!FX.on,powerPreference:'high-performance'});
+let PR=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?RL.on?1.75:2:1.75),PRX=PR;if(LV.weak)PR=PRX=1;rn.setPixelRatio(PR);rn.shadowMap.enabled=!LV.weak;rn.shadowMap.type=THREE.PCFShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.4,6500);scene.fog=new THREE.Fog(0xffffff,140,1150);
 const size=()=>{rn.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?70:58;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
 
@@ -220,14 +220,13 @@ function show(dt){flagStep();sitesStep(dt);cityStep(dt);posterM.emissiveIntensit
   if(acc.t<0){acc.t=.3;doTags();if(started){let b=null,d=1e9;for(const p of PLACES){const q=Math.hypot(p.x-P.x,p.z-P.z);if(q<d){d=q;b=p}}roadTxt((roadNow&&roadNow.d<25&&roadNow.e.n?roadNow.e.n+', ':'')+(d<900?'near '+b.en:'Vellore'));const h=tod|0,m=(tod%1*60|0);$('clock').textContent=((h+11)%12+1)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm');if(P.foot){const r=closest();$('use').textContent=r?'Get in '+SP[r.type].s:'Get in';$('use').classList.toggle('dn',!!r);$('use').classList.toggle('no',!r)}else $('use').classList.remove('dn','no')}}
   if(started&&!GM)$('speed').textContent=P.foot?'On foot':Math.round(Math.abs(P.v)*3.6)+' km/h'}
 function go(){if(started)return;audio();if(AC&&AC.state=='suspended')AC.resume();started=true;paused=false;$('start').hidden=true;$('hud').hidden=false;camera(.01,true);money(0);const tch=matchMedia('(pointer:coarse)').matches;say('வணக்கம்!',tch?'Hold Gas to ride. Drag the round pad to steer':'Hold the up arrow to ride. Left and right to steer',5200);setTimeout(()=>{if(!paused&&!GM&&!TSK&&!job)say('Yellow rings are fares','Stop beside one to pick up a passenger',4200)},14000)}
-$('go').onclick=go;$('gfx').textContent='Graphics: '+(RL.on?'High':'Low');$('gfx').onclick=()=>{setGfx(RL.on?'low':'high');$('gfx').textContent='Changing…';location.reload()};setSfx(sfxOn);
+$('go').onclick=go;$('gfx').textContent='Graphics: '+LV.name;$('gfx').onclick=()=>{setGfx(LV.next);$('gfx').textContent='Changing…';location.reload()};setSfx(sfxOn);
 
-const setGfx=v=>{try{localStorage.setItem('vellore-gfx',v);localStorage.removeItem('vellore-fx');return localStorage.getItem('vellore-gfx')==v}catch(e){return false}};
+const setGfx=v=>LV.set(v);
 // time a few real frames before play starts, and settle on a picture this device can keep up with
-async function suit(){let pick;try{pick=localStorage.getItem('vellore-gfx')}catch(e){}const gl=rn.getContext(),px=new Uint8Array(4),one=async()=>{await new Promise(r=>setTimeout(r));const t=performance.now();tick(.016);draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t};
-  const med=async()=>{await one();const q=await one();if(q<35)return q;const a=[q,await one(),await one()].sort((a,b)=>a-b);return a[1]};let ms=await med();window.SPEED={ms:Math.round(ms)};while(ms>38&&fxEase())ms=await med();if(ms<45||pick=='high')return;
+async function suit(){const gl=rn.getContext(),px=new Uint8Array(4),one=async()=>{await new Promise(r=>setTimeout(r));const t=performance.now();tick(.016);draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t};
+  const med=async()=>{await one();const q=await one();if(q<35)return q;const a=[q,await one(),await one()].sort((a,b)=>a-b);return a[1]};let ms=await med();window.SPEED={ms:Math.round(ms)};while(ms>38&&fxEase())ms=await med();if(ms<45)return;
   if(PR>1){PRX=PR=1;rn.setPixelRatio(1);size();ms=await med()}if(ms>45){rn.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});ms=await med()}window.SPEED.eased=Math.round(ms);
-  if(ms>60&&RL.on&&!pick&&setGfx('low')){$('go').textContent='Tuning for this device';location.reload();await new Promise(()=>{})}
   if(ms>70&&!RL.on){PRX=PR=.75;rn.setPixelRatio(.75);size()}}
 // if the device drops the 3D picture, say so instead of leaving a frozen screen
 $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>{if(!rn.getContext().isContextLost()||document.hidden)return;window.onLost?.();if(started)sheet('The picture stopped',[{t:'Reload the game',d:'This device ran out of graphics memory. Low graphics may help. Your cash is kept',f:()=>location.reload()},{t:'Reload in Low graphics',d:'Lighter and steadier',f:()=>{setGfx('low');location.reload()}}])},2000)});

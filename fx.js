@@ -4,9 +4,9 @@
 //   3 volumetric light  the air is marched through the sun's shadow map, with the glow of lamps and headlights worked out exactly
 //   4 bloom  bright and lit things spill light, over six sizes
 //   5 film curve and colour grading that follows the time of day and the weather
-const FX={on:RL.on,tier:matchMedia('(pointer:coarse)').matches?1:2,n:0,u:{rt:{value:null},rm:{value:new THREE.Matrix4()},on:{value:0},orm:{value:null}},lp:new Float32Array(32),lc:{x:1,y:.74,z:.42,w:0},em:{x:1}};
+const FX={on:LV.n>1,tier:matchMedia('(pointer:coarse)').matches?1:2,n:0,u:{rt:{value:null},rm:{value:new THREE.Matrix4()},on:{value:0},orm:{value:null}},lp:new Float32Array(32),lc:{x:1,y:.74,z:.42,w:0},em:{x:1}};
 try{const q=+localStorage.getItem('vellore-fx');if(q>=0&&q<3&&localStorage.getItem('vellore-fx')!=null)FX.tier=Math.min(FX.tier,q)}catch(e){}
-if(FX.on){const L=THREE.ShaderLib.lambert;L.uniforms.uLp={value:FX.lp};L.uniforms.uLc={value:FX.lc};
+if(FX.on){FX.lam=true;const L=THREE.ShaderLib.lambert;L.uniforms.uLp={value:FX.lp};L.uniforms.uLc={value:FX.lc};
   L.fragmentShader='uniform vec4 uLp[8];uniform vec4 uLc;float gRf=.85,gMt=0.,gAo=1.,gF0=0.;\n'+L.fragmentShader
    .replace('#include <lights_lambert_pars_fragment>',THREE.ShaderChunk.lights_lambert_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',`reflectedLight.directDiffuse+=irradiance*BRDF_Lambert(material.diffuseColor)*(1.-gMt);
     if(gF0>0.){vec3 H=normalize(directLight.direction+geometryViewDir);float nh=saturate(dot(geometryNormal,H)),nv=max(dot(geometryNormal,geometryViewDir),.04),vh=saturate(dot(geometryViewDir,H)),a=gRf*gRf,a2=a*a,q=nh*nh*(a2-1.)+1.,D=a2/(PI*q*q+1e-5),V=.5/(dotNL*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(dotNL*dotNL*(1.-a2)+a2)+1e-4);

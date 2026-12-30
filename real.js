@@ -2,7 +2,14 @@
 // Tree shapes were grown with EZ-Tree by Daniel Greenheck (MIT); the surfaces were made for this game.
 const TREES=[{"b":[0,4644],"l":[65016,4692]},{"b":[130704,5436],"l":[206808,4764]},{"b":[273504,1296],"l":[291648,1176]},{"b":[308112,540],"l":[315672,1224]},{"b":[332808,540],"l":[340368,1224]}];
 const RL={on:true,T:{},u:{sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color()},st:{value:new THREE.Color()},sh:{value:new THREE.Color()},lm:{value:0}},buf:null};
-try{RL.on=localStorage.getItem('vellore-gfx')!='low'}catch(e){}
+// Three levels: low, high and ultra. Phones begin on high. If the last run was cut off by the browser, begin one level lower, so the
+// page can never fall into a loop of loading and dying.
+const LV=(()=>{const L=['low','high','ultra'],g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},p=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}},mem=/^vg:(\w+)/.exec(window.name||''),old=g('vellore-gfx');
+  const pick=g('vellore-lv')||mem?.[1]||(old=='low'?'low':null);let n=L.indexOf(pick);if(n<0)n=matchMedia('(pointer:coarse)').matches?1:2;if(/low/.test(location.hash))n=0;
+  const q={pick:L.includes(pick)?pick:null,weak:false,set(v){p('vellore-lv',v);p('vellore-fx');p('vellore-gfx');p('vellore-run');try{window.name='vg:'+v}catch(e){}}};
+  if(g('vellore-run')){if(n)q.set(L[--n]);else q.weak=true;q.fell=true}q.n=n;q.name=['Low','High','Ultra'][n];q.next=L[(n+1)%3];
+  const mark=()=>document.hidden?p('vellore-run'):p('vellore-run','1');mark();document.addEventListener('visibilitychange',mark);addEventListener('pagehide',()=>p('vellore-run'));addEventListener('pageshow',mark);return q})();
+RL.on=LV.n>0;
 async function loadReal(){if(!RL.on)return;const L=new THREE.TextureLoader(),q=(n,f,o={})=>L.loadAsync('tex/'+f).then(t=>{t.wrapS=t.wrapT=o.clamp?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping;t.flipY=!!o.flip;t.anisotropy=o.an||4;if(o.srgb)t.colorSpace=THREE.SRGBColorSpace;RL.T[n]=t});
   try{await Promise.all([q('road','road.jpg',{an:8}),q('dirt','dirt.jpg',{an:8}),q('grass','grass.jpg',{an:8}),q('pave','pave.jpg',{an:8}),q('plas','plaster.jpg'),q('stone','stone.jpg'),q('wc','wall_c.jpg',{flip:1,srgb:1,an:8}),q('wm','wall_m.jpg',{flip:1}),q('wn','wall_n.jpg',{flip:1}),q('leaf','leaf.webp',{flip:1,srgb:1,clamp:1}),q('bark','bark.jpg',{flip:1,srgb:1}),q('far','trees.webp',{flip:1,srgb:1,clamp:1}),fetch('tex/trees.json').then(r=>r.ok?r.json():Promise.reject(r.status)).then(t=>{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);RL.buf=b.buffer})])}catch(e){console.warn('High graphics files did not load',e);RL.on=false}}
 // what each kind of surface does with its texture. Runs just before the weather, so rain and snow lie on top
@@ -66,7 +73,7 @@ const S2T={sDirt:'dirt',sGrass:'grass',sRoad:'road',sPave:'pave',sPlas:'plas',sW
 // swap a plain material for a textured one, keeping its other settings
 function surf(m,kind){if(!RL.on)return m;const c=m.clone(),d=SURF[kind],g=d[d.length-1],n=d.slice(0,-1);c.map=null;c.emissiveMap=null;c.onBeforeCompile=s=>{for(const k of n)s.uniforms[k]={value:RL.T[S2T[k]]};s.uniforms.uSd=RL.u.sd;s.uniforms.uSc=RL.u.sc;s.uniforms.uSt=RL.u.st;s.uniforms.uSh=RL.u.sh;s.uniforms.uTm=WX.tm;s.uniforms.uLm=RL.u.lm;const F_=FX.on;if(F_){s.uniforms.uOrm=FX.u.orm;s.uniforms.uRt=FX.u.rt;s.uniforms.uRm=FX.u.rm;s.uniforms.uRo=FX.u.on}const mir=F_&&/ground|road|pave|lake/.test(kind);
     s.vertexShader='varying vec2 vS;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvS=uv;');
-    s.fragmentShader=(mir?'#define FX_REFL\n':'')+(F_?FXG.orm:'#define orm_(l,u) vec3(.8,1.,.5)\n')+'varying vec2 vS;uniform sampler2D '+n.join(',')+';uniform vec3 uSd,uSc,uSt,uSh;uniform float uTm,uLm;\n'+s.fragmentShader.replace('void main() {',(mir?FXG.refl:'')+'void main() {').replace('#ifndef WX_LAKE',(kind=='wall'||kind=='stone'||kind=='conc'||kind=='paint'?'#define wn_() normalize((vec4(normal,0.)*viewMatrix).xyz)\n':'')+(kind=='paint'?'':'#define WX_ROAD '+(kind=='road'?'1.':'0.'))+'\n{'+g+'}\n#ifndef WX_LAKE')};
+    s.fragmentShader=(mir?'#define FX_REFL\n':'')+(F_?FXG.orm:'#define orm_(l,u) vec3(.8,1.,.5)\n')+(FX.lam?'':'float gRf=.85,gMt=0.,gAo=1.,gF0=0.;\n')+'varying vec2 vS;uniform sampler2D '+n.join(',')+';uniform vec3 uSd,uSc,uSt,uSh;uniform float uTm,uLm;\n'+s.fragmentShader.replace('void main() {',(mir?FXG.refl:'')+'void main() {').replace('#ifndef WX_LAKE',(kind=='wall'||kind=='stone'||kind=='conc'||kind=='paint'?'#define wn_() normalize((vec4(normal,0.)*viewMatrix).xyz)\n':'')+(kind=='paint'?'':'#define WX_ROAD '+(kind=='road'?'1.':'0.'))+'\n{'+g+'}\n#ifndef WX_LAKE')};
   c.customProgramCacheKey=()=>'surf-'+kind;return c}
 // haze glows towards the sun, and distance softens gradually
 if(RL.on){const L=THREE.ShaderLib.lambert;L.uniforms.uSd2=RL.u.sd;L.uniforms.uSc2={value:{r:0,g:0,b:0}};RL.hz=L.uniforms.uSc2;
