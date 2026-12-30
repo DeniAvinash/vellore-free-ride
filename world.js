@@ -204,7 +204,7 @@ function buildChunk(i,j){
   if(lamps.length){const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(lamps,3));const p=new THREE.Points(q,M.glow);p.isLamp=true;g.add(p)}
   if(ch.ad||ch.pg){const q=ch.pg||new Geo();ch.ad??=[];for(const o of ch.ad)adorn(o,q,g);add(q,M.plain,true)}
   ch.g=g;return ch}
-function placeLamps(){for(const e of W.edges){if(e.c>1)continue;for(let s=20;s<e.len;s+=42){const p=along(e,s),o=e.w/2+1;if(!e.H&&deckH(p.x+p.fz*o,p.z-p.fx*o)>.6||Math.hypot(p.x+1896,p.z-2286)<10)continue;bin(p.x+p.fz*o,p.z-p.fx*o).lamp.push([p.x+p.fz*o,p.z-p.fx*o,Math.atan2(-p.fz,p.fx),e.H?eH(e,s):0])}}}
+function placeLamps(){for(const e of W.edges){if(e.c>1)continue;for(let s=20;s<e.len;s+=42){let p,o=e.w/2+1;for(const k of[0,5,-5,10,-10]){p=along(e,s+k);if(kerbGap(p.x+p.fz*o,p.z-p.fx*o)>.4)break}if((!e.H||eH(e,s)<2.5)&&kerbGap(p.x+p.fz*o,p.z-p.fx*o)<=.4)continue;if(!e.H&&deckH(p.x+p.fz*o,p.z-p.fx*o)>.6||Math.hypot(p.x+1896,p.z-2286)<10)continue;bin(p.x+p.fz*o,p.z-p.fx*o).lamp.push([p.x+p.fz*o,p.z-p.fx*o,Math.atan2(-p.fz,p.fx),e.H?eH(e,s):0])}}}
 function along(e,s){s=clamp(s,0,e.len);let i=1;while(i<e.cum.length-1&&e.cum[i]<s)i++;const a=e.L[i-1],b=e.L[i],l=e.cum[i]-e.cum[i-1]||1,t=(s-e.cum[i-1])/l;return{x:lerp(a[0],b[0],t),z:lerp(a[1],b[1],t),fx:(b[0]-a[0])/l,fz:(b[1]-a[1])/l}}
 
 // ---- hand-built landmarks

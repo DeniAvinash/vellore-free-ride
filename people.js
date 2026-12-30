@@ -90,6 +90,8 @@ function people(dt){stepCrossers(dt);redCheck();const v=Math.abs(P.v),len=P.foot
 // ---- free space tests against the raw map
 const rectAt=(x,z,h,w,l)=>{const fx=Math.sin(h),fz=Math.cos(h),q=(a,b)=>[x+fx*a+fz*b,z+fz*a-fx*b];return[q(-l/2,-w/2),q(-l/2,w/2),q(l/2,w/2),q(l/2,-w/2)]};
 function occupied(x,z){const i=Math.floor(x/CS)+2000,j=Math.floor(z/CS)+2000;for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const c=W.bins.get(key(a,b));if(!c)continue;for(const o of c.h)if(inPoly(o.P,x,z)&&!o.H.some(h=>inPoly(h,x,z)))return true;if(a==i&&b==j||1)for(const r of c.e){const dx=x-r[1]/10,dz=z-r[2]/10;if(dx*dx+dz*dz>400)continue;const t=r[5]/1000,u=dx*Math.cos(t)+dz*Math.sin(t),v=-dx*Math.sin(t)+dz*Math.cos(t);if(Math.abs(u)<r[3]/20&&Math.abs(v)<r[4]/20)return true}}return W.flats.w.some(p=>inPoly(p.P,x,z)&&!p.H.some(h=>inPoly(h,x,z)))||W.solid.some(q=>Math.abs(q[0][0]-x)<40&&Math.abs(q[0][1]-z)<40&&inPoly(q,x,z))}
+// clear distance to the edge of every road around, not just the one whose centre is closest: below 0 is on the tar
+const kerbGap=(x,z)=>{let m=99;segsNear(x,z,16,q=>{if(q.e.el)return;const dx=q.b[0]-q.a[0],dz=q.b[1]-q.a[1],t=clamp(((x-q.a[0])*dx+(z-q.a[1])*dz)/(dx*dx+dz*dz||1),0,1),d=Math.hypot(x-q.a[0]-dx*t,z-q.a[1]-dz*t)-q.e.w/2;if(d<m)m=d});return m};
 const offRoadBy=(x,z)=>{const n=nearRoad(x,z);return n?n.d-n.e.w/2:99};
 
 // ---- bus stands: buses nose-in along the terminal edges, then rows in the open yard
