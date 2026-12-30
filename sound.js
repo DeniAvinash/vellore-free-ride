@@ -46,7 +46,7 @@ function hornBuf(t){const k='horn_'+t;if(BUF[k])return BUF[k];const H=HORN[t],sr
 const honk=(t,v=1,x,z,liv)=>{if(!AC)return;const o=at3(x,z,v,t=='lorry'||t=='bus'?14:9),r=x==null?1:.94+Math.random()*.12;if(t=='auto')return void(BUF.pump&&play(BUF.pump,o,0,0,r)&&(o.gain.value*=.5));if(t=='bus'&&liv==4)t='school';if(!HORN[t])return;o.gain.value*=HORN[t].v;play(hornBuf(t),o,0,0,r)};
 // real recordings: cows, dogs and bleating (CC0)
 const call=(set,a,v,ref)=>{if(!AC||!BUF[set])return 0;let i=Math.random()*CLIP[set].length|0;if(call[set]===i)i=(i+1)%CLIP[set].length;call[set]=i;const c=CLIP[set][i],rate=(set=='meh'?1.08:1)*(.93+Math.random()*.14);play(BUF[set],at3(a.x,a.z,v,ref),c[0],c[1]+.05,rate);return c[1]};
-const bark=(a,v=1)=>call('woof',a,v,15),moo=a=>call('moo',a,1.35,20),bleat=a=>call('meh',a,1.25,17);
+const quiet=o=>inBox(o.x,o.z,VIT,20)||inBox(o.x,o.z,CMC,45),bark=(a,v=1)=>quiet(P)||quiet(a)?0:call('woof',a,v,15),moo=a=>call('moo',a,1.35,20),bleat=a=>call('meh',a,1.25,17);
 const thud=v=>{if(!AC||T-(thud.t||0)<.25)return;thud.t=T;const o=tone(90,.22,'triangle',Math.min(.4,v*.04));o&&o.frequency.exponentialRampToValueAtTime(35,AC.currentTime+.2)},blip=a=>a.forEach((f,i)=>tone(f,.16,'triangle',.14,i*.1));
 
 // ---- short chats: one person asks, somebody close by answers. Hindi, English and Tamil at VIT; English and Tamil at two schools; Telugu and Tamil at Katpadi
