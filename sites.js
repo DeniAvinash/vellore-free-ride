@@ -28,7 +28,7 @@ function clearMoat(){const M_=W.flats.w.filter(p=>Math.hypot(p.P[0][0]+2550,p.P[
   for(const c of W.bins.values()){c.e=c.e.filter(e=>{const p=[e[1]/10,e[2]/10];if(Math.abs(p[0]+2560)>520||Math.abs(p[1]-2630)>560)return true;const[d,q]=near(...p);if(d>120||d>28&&over(p,q))return true;n++;return false})}
   // trees along the bank, a few steps back from the water
   srnd(29);for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=6;t<l;t+=17+rnd()*9)for(const s of[1,-1]){const o=(8+rnd()*3)*s,x=lerp(a[0],b[0],t/l)-(b[1]-a[1])/l*o,z=lerp(a[1],b[1],t/l)+(b[0]-a[0])/l*o;if(inPoly(Q,x,z)||M_.H.some(h=>inPoly(h,x,z))||near(x,z)[0]<6.5||offRoadBy(x,z)<3.2||solidMap(x,z)||x>-2330&&Math.abs(z-2600)<40)continue;treeAt(x,z)}}SITE.moat=n}
-function planSites(){offRoads();planCollector();clearMoat();planMissing();planNames();planOld();
+function planSites(){offRoads();planCollector();planCity();clearMoat();planMissing();planNames();planOld();
   clearPoly([[-2546,2526],[-2506,2526],[-2506,2552],[-2546,2552]]);W.flats.g.push({k:5,col:'#b9ab96',P:[[-2541,2525],[-2511,2525],[-2511,2537.4],[-2541,2537.4]],H:[]});
   const v=bldAt(384,-2718,40);if(v){v.mine=1;SITE.vit=v;const c=[386,-2667.4];SITE.fx=386;SITE.fz=-2651;lawn(oval(...c,49,29,30,0,Math.PI));W.flats.g.push({k:5,col:'#c9b79c',P:oval(386,-2651,12.6,12.6),H:[]});for(const s of[-1,1]){treeAt(386+s*21,-2662);treeAt(386+s*31,-2659);treeAt(386+s*18,-2643.5)}const p=PLACES.find(p=>p.en=='VIT Main Gate');p.x=386;p.z=-2598}
   const h=bldAt(-1902,2222,16);if(h){h.mine=1;SITE.cmc=h;lawn([[-1904.6,2265.5],[-1904.8,2244],[-1901.5,2237.6],[-1895,2235.2],[-1888,2236.4],[-1884.4,2243],[-1883.4,2265]]);const p=PLACES.find(p=>p.en=='CMC Hospital');p.x=-1896;p.z=2266;clearPoly([[-1918,2269],[-1876,2269],[-1876,2292],[-1918,2292]])}
@@ -186,4 +186,4 @@ function dressSchools(){for(const s of SCHOOLS){const o=s.bld3;if(!o)continue;sr
     const p=s.own?f.at(tc+9,7):s.at(4.5,s.D-14.6);if(offRoadBy(...p)>1&&!occupied(...p))flagPole(G,p[0],p[1],8.5);putG(G);
     // gate posts and a name arch at the road
     if(!s.own){const g=s.at(4,.2),e=new Geo(),w=wallOf(s.at(.5,.2),s.at(7.5,.2)),k=s.n[0]=='I'?'#b5654a':'#f6d98f';for(const t of[0,w.l]){w.box(e,t,0,0,.9,3.4,.9,k);w.box(e,t,0,3.4,1.15,.25,1.15,'#fffaf0');W.solid.push(rectAt(...w.at(t),s.h,.95,.95))}putG(e)}}}
-function dressSites(){dressCollector();dressNames();dressTemple();dressOdai();if(SITE.vit)dressVIT();if(SITE.cmc)dressCMC();if(SITE.gc)dressGreen();dressSchools()}
+function dressSites(){dressCity();dressCollector();dressNames();dressTemple();dressOdai();if(SITE.vit)dressVIT();if(SITE.cmc)dressCMC();if(SITE.gc)dressGreen();dressSchools()}

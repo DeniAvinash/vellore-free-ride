@@ -57,7 +57,7 @@ let peds=[],dogs=[],sites=[];
 function initPeople(){M.walk=walkMat();if(RL.on){walker.o.clear();RL.fine=true;walker.im=folkPool(g=>manReal(g,"#eef0ec","#27406b","#a8734e"),1,true);RL.fine=false;walker.im.setMatrixAt(0,new THREE.Matrix4());walker.o.add(walker.im)}
   for(const[k,n,f,fm,sc]of LOOK){const im=pool(f,n);for(let i=0;i<n;i++)peds.push({k,im,sc,i,fem:fm==1||[10,11,13].includes(LOOK.findIndex(l=>l[2]==f)),x:0,z:-1e5,h:0,dead:1,ph:Math.random()*6,dodge:0,sp:.95+Math.random()*.4})}
   DOG.forEach(([c,b],q)=>{const a=pool(g=>dogGeo(g,c,b),3,1),l=pool(g=>dogGeo(g,c,b,1),2,1);for(let i=0;i<3;i++)dogs.push({k:'dog',im:a,i,x:0,z:-1e5,h:0,dead:1,ph:i,dodge:0,sp:1.3+Math.random()*.7});for(let i=0;i<2;i++)dogs.push({k:'dog',lie:1,im:l,i,x:0,z:-1e5,h:0,dead:1,ph:i,dodge:0,sp:0})});
-  busStands();parkExtras();crowds();initAnimals();fillPlaces();fillMore();fillTown();initPlay();fillStations();fillFeast()}
+  busStands();parkExtras();crowds();initAnimals();fillPlaces();fillMore();fillTown();initPlay();fillStations();fillFeast();fillStops();initCrossers()}
 const setP=(a,y,stride)=>{a.im.gait.setXY(a.i,a.ph,stride);a.im.gait.needsUpdate=true;_e.set(0,a.h,0,'YXZ');a.im.setMatrixAt(a.i,_m.compose(_v.set(a.x,y,a.z),_q.setFromEuler(_e),_s.setScalar((a.sc||1)*(RL.on?a.vr??=.95+Math.random()*.1:1))));_s.setScalar(1);a.im.instanceMatrix.needsUpdate=true};
 const hideP=a=>{a.x=0;a.z=-1e5;setP(a,-50,0)};
 
@@ -76,7 +76,7 @@ function spawnPed(a,near){if(a.lead){const l=a.lead;if(l.dead)return;Object.assi
   const q=pick(c);a.e=q.e;a.lane=Math.random();a.d=Math.random()<.5?1:-1;a.side=q.e.ow?a.d:Math.random()<.5?1:-1;a.dodge=0;a.s=clamp(q.e.cum[q.i]+Math.random()*(q.e.cum[q.i+1]-q.e.cum[q.i]),1,q.e.len-1);plan(a);const p=posP(a);for(const s of W.solid)if(inPoly(s,p.x,p.z))return;a.x=p.x;a.z=p.z;a.y=roadY(a.e,a.s,p.x,p.z);a.h=Math.atan2(p.fx,p.fz)+(a.lie?Math.random()*TAU:0);a.dead=0;a.run=0;a.rest=0}
 // nobody can be hit: anyone near a moving ride steps clear
 function clearOf(a){if(Math.abs((a.y??P.y)-P.y)>2.5)return;const s=SP[P.foot?'foot':P.type],r=(P.foot?.7:s.r+.6)+(a.k=='cow'||a.big?.55:0),fx=Math.sin(P.h),fz=Math.cos(P.h),l=P.foot?0:s.len+.7,t=clamp((a.x-P.x)*fx+(a.z-P.z)*fz,-l,l),ex=a.x-P.x-fx*t,ez=a.z-P.z-fz*t,q=Math.hypot(ex,ez)||.01;if(q<r){a.x+=ex/q*(r-q+.35);a.z+=ez/q*(r-q+.35);return true}}
-function people(dt){const v=Math.abs(P.v),len=P.foot?0:SP[P.type].len;
+function people(dt){stepCrossers(dt);redCheck();const v=Math.abs(P.v),len=P.foot?0:SP[P.type].len;
   for(const a of[...peds,...dogs]){if(a.dead||Math.hypot(a.x-P.x,a.z-P.z)>170){a.dead=1;if(Math.random()<dt*5)spawnPed(a);if(a.dead){hideP(a);continue}}
     const beast=a.k=='dog'||a.k=='cow'||a.k=='goat',dog=a.k=='dog',d=Math.hypot(a.x-P.x,a.z-P.z);
     if(a.lie){clearOf(a);setP(a,a.y,0);continue}

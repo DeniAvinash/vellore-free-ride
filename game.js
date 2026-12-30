@@ -18,7 +18,7 @@ function sky(px,pz){let i=1;while(KF[i][0]<tod)i++;const a=KF[i-1],b=KF[i],t=(to
   const wl=wxSky(u,lerp(a[4],b[4],t),lerp(a[5],b[5],t));sun.color.copy(wl.c);sun.intensity=wl.s;hemi.intensity=wl.h;hemi.color.copy(u.t.value).lerp(_a.set('#fff'),.55);hemi.groundColor.copy(u.h.value).lerp(_a.set('#a8825c'),.5);scene.fog.color.copy(u.h.value);
   night=clamp(tod<12?(6.4-tod)/.9:(tod-18.2)/.8,0,1);const day=clamp((tod-6)/12.8,0,1),an=night>.5?1.1:day*Math.PI,el=Math.max(.17,Math.sin(an)*1.1),d=u.d.value.set(Math.cos(an)*.9,el,night>.5?.5:.42).normalize();
   const g=8;sun.target.position.set(Math.round(px/g)*g,0,Math.round(pz/g)*g);sun.position.copy(sun.target.position).addScaledVector(d,210);
-  const dim=Math.max(night,WX.dim);M.wall.emissiveIntensity=dim*.85;M.sign.emissiveIntensity=.08+dim*.7;M.shop.emissiveIntensity=.10+dim*.85;M.glow.opacity=dim;head.intensity=dim*85;realSky(u,d)}
+  const dim=Math.max(night,WX.dim);M.wall.emissiveIntensity=dim*.85;M.sign.emissiveIntensity=.08+dim*.7;M.shop.emissiveIntensity=.10+dim*.85;if(M.firm)M.firm.emissiveIntensity=.10+dim*.75;M.glow.opacity=dim;head.intensity=dim*85;realSky(u,d)}
 
 // ---- vehicle models, all facing +z
 const mk=f=>{const g=new Geo();f(g);return g.make()};
@@ -91,10 +91,10 @@ function traffic(dt){
     a.free=Math.max(0,(a.free||0)-dt);if(!a.free)for(const o of cars)if(o!=a&&!o.dead&&Math.abs(o.x-a.x)<26&&Math.abs(o.z-a.z)<26&&Math.abs((o.y||0)-(a.y||0))<2.5&&(q=>q>.5||(q>-.6&&o.i*7+o.cr>a.i*7+a.cr))(Math.cos(angd(o.h,a.h))))chk(o.x,o.z,BIG[o.t]?4.5:1.5,Math.cos(angd(o.h,a.h))*o.v);
     // oncoming vehicles pull to their side for you; one that has waited too long slips past
     const gw=SIR.length?giveWay(a):null,base=a.e.ow?(a.lane-.5)*a.e.w*.5:a.e.w*.25,edgeTo=(base<0?-1:1)*(a.e.w/2+(a.e.H?-1.2:.25));if(gw){if(gw.al>.6)want=Math.min(want,gw.f<40?1.4:4);else if(gw.s>4&&gw.f<45&&gw.f>0)want=Math.min(want,.4)}
-    {const on=Math.cos(angd(P.h,a.h)),dx=P.x-a.x,dz=P.z-a.z,f=dx*fx+dz*fz,face=!P.foot&&on<-.3&&f>-3&&f<24&&Math.abs(dx*fz-dz*fx)<4;a.side=lerp(a.side||0,gw&&gw.al>.6?edgeTo-base:a.t=='amb'&&!a.e.ow?-a.e.w*.13:face?Math.min(2.1,a.e.w*.2):0,1-Math.exp(-dt*(gw?2.4:face?2.6:.9)));a.ghost=Math.max(0,(a.ghost||0)-dt);if(!a.ghost&&Math.abs((a.y||0)-P.y)<2.5)chk(P.x,P.z,pr,on*P.v)}const gt=shutG.length?gateAhead(a,len):null;if(gt!=null){if(gt<see+6)want=Math.min(want,gt<.5?0:gt*.5);if(gt<80)a.wait=a.free=0}if(a.stop>0){a.stop-=dt;want=0}
+    {const on=Math.cos(angd(P.h,a.h)),dx=P.x-a.x,dz=P.z-a.z,f=dx*fx+dz*fz,face=!P.foot&&on<-.3&&f>-3&&f<24&&Math.abs(dx*fz-dz*fx)<4;a.side=lerp(a.side||0,gw&&gw.al>.6?edgeTo-base:a.t=='amb'&&!a.e.ow?-a.e.w*.13:face?Math.min(2.1,a.e.w*.2):0,1-Math.exp(-dt*(gw?2.4:face?2.6:.9)));a.ghost=Math.max(0,(a.ghost||0)-dt);if(!a.ghost&&Math.abs((a.y||0)-P.y)<2.5)chk(P.x,P.z,pr,on*P.v)}const gt=shutG.length?gateAhead(a,len):null;if(gt!=null){if(gt<see+6)want=Math.min(want,gt<.5?0:gt*.5);if(gt<80)a.wait=a.free=0}const rd=gw?null:redAhead(a.x,a.z,a.h,len,a.y||0);if(rd){if(rd.gap<see+6&&(rd.p==0||rd.gap>a.v*.8))want=Math.min(want,rd.gap<.4?0:rd.gap*.55);if(rd.p==0)a.wait=a.free=a.ghost=0}for(const w of CITY.walk)if(w.on&&w.road&&Math.abs(w.x-a.x)<20&&Math.abs(w.z-a.z)<20)chk(w.x,w.z,.5,0);busCall(a,len);if(a.stop>0){a.stop-=dt;want=0}
     if(want<.3&&!a.stop){a.wait=(a.wait||0)+dt;if(a.wait>9&&Math.hypot(a.x-P.x,a.z-P.z)>60){a.dead=1;a.wait=0}if(a.wait>3.5&&Math.hypot(a.x-P.x,a.z-P.z)>pr+len+3){a.wait=0;a.free=2.5}else if(a.wait>6){a.wait=0;a.free=a.ghost=4}else if(a.wait>2.5&&Math.random()<dt*.05&&Math.hypot(a.x-P.x,a.z-P.z)<30)honk(a.t,.35,a.x,a.z,a.lv)}else a.wait=0;
     a.v+=clamp(want-a.v,-14*dt,3.2*dt);step(a,a.v*dt);if(a.dead)continue;const p=pos(a),k=1-Math.exp(-dt*7);
-    const nx=lerp(a.x,p.x,k)+(p.fx*a.v*dt)*(1-k),nz=lerp(a.z,p.z,k)+(p.fz*a.v*dt)*(1-k);a.x=nx;a.z=nz;const turn=angd(Math.atan2(p.fx,p.fz),a.h);a.h+=turn*(1-Math.exp(-dt*6));setI(a,(started&&Math.hypot(a.x-cam.position.x,a.z-cam.position.z)<len+.9?-60:0)+(a.y=lerp(a.y||0,roadY(a.e,a.s,a.x,a.z),1-Math.exp(-dt*10)))+Math.sin(T*22+a.i)*.008*a.v*.1,a.e.H?-Math.atan((eH(a.e,a.s+a.d*2)-eH(a.e,a.s-a.d*2))/4):0,a.t=='bike'?-turn*.5:0)}}
+    const nx=lerp(a.x,p.x,k)+(p.fx*a.v*dt)*(1-k),nz=lerp(a.z,p.z,k)+(p.fz*a.v*dt)*(1-k);a.x=nx;a.z=nz;const turn=angd(Math.atan2(p.fx,p.fz),a.h);a.h+=turn*(1-Math.exp(-dt*6));setI(a,(started&&Math.hypot(a.x-cam.position.x,a.z-cam.position.z)<len+2?-60:0)+(a.y=lerp(a.y||0,roadY(a.e,a.s,a.x,a.z),1-Math.exp(-dt*10)))+Math.sin(T*22+a.i)*.008*a.v*.1,a.e.H?-Math.atan((eH(a.e,a.s+a.d*2)-eH(a.e,a.s-a.d*2))/4):0,a.t=='bike'?-turn*.5:0)}}
 
 // ---- train
 // (trains live in stations.js)
@@ -212,7 +212,7 @@ function tick(dt){const n=Math.max(1,Math.ceil(dt/.05-.01));for(let i=0;i<n;i++)
 function sim(dt){T+=dt;tod=(tod+dt/45)%24;
   if(started){if(GM)gameStep(dt);else{P.foot?walk(dt):drive(dt);jobs(dt);fuelStep(dt)}}festStep(dt);hillFlag();
   trainStep(dt);gateStep(dt);traffic(dt);people(dt);riverStep(dt);partyStep(dt);gamesStep(dt)}
-function show(dt){flagStep();sitesStep(dt);posterM.emissiveIntensity=night*.8;{const f=Math.sin(T*15)>0;FL&&(FL[0].color.set(f?'#ff2020':'#4a0c0c'),FL[1].color.set(f?'#101c50':'#3a6bff'));for(const r of rides)if(r.b.lt)for(const x of r.b.lt)x.visible=siren.on&&r==me&&!P.foot}chunks(1);treesStep();
+function show(dt){flagStep();sitesStep(dt);cityStep(dt);posterM.emissiveIntensity=night*.8;{const f=Math.sin(T*15)>0;FL&&(FL[0].color.set(f?'#ff2020':'#4a0c0c'),FL[1].color.set(f?'#101c50':'#3a6bff'));for(const r of rides)if(r.b.lt)for(const x of r.b.lt)x.visible=siren.on&&r==me&&!P.foot}chunks(1);treesStep();
   if(GM)GM.cam(dt);else if(started)camera(dt);else{const a=2.5+Math.sin(T*.13)*.5,d=7.4,y=P.y;cam.position.set(P.x+Math.sin(P.h+a)*d,y+1.7,P.z+Math.cos(P.h+a)*d);cam.lookAt(P.x,y+(cam.aspect<1?1.5:1.1),P.z);yawT=P.h}
   folkStep();wxStep(dt);sky(P.x,P.z);dome.position.copy(cam.position);const f=P.foot?yawT:P.h;head.position.set(P.x+Math.sin(f)*1.2,P.y+1.3,P.z+Math.cos(f)*1.2);head.target.position.set(P.x+Math.sin(f)*22,P.y,P.z+Math.cos(f)*22);if(P.foot)head.intensity=0;
   for(const r of rides)r.o.visible=Math.hypot(r.x-P.x,r.z-P.z)<450;

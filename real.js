@@ -42,6 +42,7 @@ const SURF={
  stone:['sStone',`
   vec3 N=wn_();vec2 tg=normalize(vec2(-N.z,N.x)+1e-5);vec2 q=abs(N.y)>.5?vWx.xz:vec2(dot(vWx.xz,tg),vWx.y);vec3 e=texture2D(sStone,q/5.).xyz;float m1=wxn(q*.16),m2=wxn(q*vec2(1.3,.12));
   diffuseColor.rgb=mix(vec3(.30,.255,.20),vec3(.40,.35,.285),m1)*(.12+1.75*e.b);diffuseColor.rgb*=mix(1.,.55+.45*m2,smoothstep(2.,8.5,vWx.y)*step(abs(N.y),.5));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.115,.045),smoothstep(.62,.8,m1*.6+wxn(q*.9)*.4)*.55*smoothstep(3.,.0,vWx.y));
+  if(abs(N.y)<.5)totalEmissiveRadiance=emissive*diffuseColor.rgb*vec3(2.3,1.55,.72)*exp(-vWx.y*.13)*(.45+.55*pow(.5+.5*cos(q.x*.52),1.5));else totalEmissiveRadiance=vec3(0.);
   N=abs(N.y)>.5?normalize(N+vec3(e.x-.5,0.,e.y-.5)*1.4):normalize(N+vec3(tg.x,0.,tg.y)*(e.x-.5)*1.6-vec3(0.,1.,0.)*(e.y-.5)*1.6);normal=normalize((viewMatrix*vec4(N,0.)).xyz);`],
  // still water: the moat and lakes mirror the sky, with small ripples
  lake:['sPlas','sDirt',`

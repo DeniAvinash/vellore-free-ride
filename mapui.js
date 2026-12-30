@@ -17,7 +17,7 @@ const CATS={sight:['Sights','#b3541e','M12 2l3 6.6 7 .7-5.3 4.8 1.600 7L12 17.40
  service:['Police and services','#31486b','M12 1l9 3.500v6c0 6-4 10-9 12.500-5-2.500-9-6.500-9-12.500v-6z'],
  stay:['Hotels','#6a5540','M2 5h2.500v8H22v7h-2.500v-3h-15v3H2zM6 8h7v4H6z']};
 // from the map export: name, category, x, z
-const MORE=`Government Museum|sight|-2433|2785;Victoria Memorial Pillar|sight|-2169|3114;Muthu Mandapam|sight|-1996|1077
+const MORE=`Government Museum|sight|-2433|2785;Victoria Memorial Pillar|sight|-2169|3114;Muthu Mandapam|sight|-1996|1077;Sepoy Mutiny Pillar|sight|-2327|2309;Periyar Statue|sight|-1173|-594;Thiruvalluvar Statue|sight|483|-3006
 Sevur Station|transport|4093|-3001
 Naruvi Hospitals|hospital|-1198|1165;Govt Pentland Hospital|hospital|-1923|3208;Schell Eye Hospital|hospital|-2053|3495;Gita Mathai Hospital|hospital|-1340|3179;Fathima Hospital|hospital|-1459|3060;Kumaran Hospital|hospital|-1626|-141;Sakthi Amma Hospital|hospital|1295|951;Lakshmi Hospital|hospital|-1669|-2635;Jansi Hospital|hospital|-4301|2528;Sandhya Hospital|hospital|1747|705;Nalam Hospital|hospital|143|1104;Sarada Hospital|hospital|482|1358;VIT Health Centre|hospital|246|-2749
 Fire Station|service|-2292|3378;Head Post Office|service|-2212|3207;Gandhi Nagar Post Office|service|-1165|-1162;District Central Library|service|-2256|3369
