@@ -137,11 +137,11 @@ function buildGround(scene){
   const flatRuns=r=>{if(!r.E||!r.E.some(h=>h>.05))return[r];const out=[];let c=[];r.L.forEach((p,i)=>{if(r.E[i]<=.05)c.push(p);else{if(c.length>1)out.push({...r,L:c});c=[]}});if(c.length>1)out.push({...r,L:c});return out};
   const sorted=W.roads.flatMap(flatRuns).sort((a,b)=>b.c-a.c);
   for(const r of sorted){const L=r.L,lay=-50+(4-r.c)*2;for(let i=0;i<L.length;i+=24){const P=L.slice(i,i+25);if(P.length<2)break;const c=P[0],G=B(lay,c[0],c[1]);
-      if(r.br)B(lay-1,c[0],c[1]).ribbon(P,r.w+(r.riv?4.7:1.6),C('#cfc6b4'));else if(r.c<2)B(lay-1,c[0],c[1]).ribbon(P,r.w+2.4,C('#b89a6d'));
-      G.ribbon(P,r.w+(RL.on&&r.c==2?.7:0),C(rc[r.c]),0,RL.on&&r.c<3?1:0)}
-    for(const p of[L[0],L[L.length-1]]){const G=B(lay,p[0],p[1]),k=C(rc[r.c]),n=8;for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,o=r.w/2*(RL.on&&r.c==2?.94:1);G.tri([p[0],0,p[1]],[p[0]+Math.sin(a)*o,0,p[1]+Math.cos(a)*o],[p[0]+Math.sin(b)*o,0,p[1]+Math.cos(b)*o],k,RL.on?[.5,0,.5,1,.5,2]:[p[0]/24,p[1]/24,p[0]/24+.1,p[1]/24,p[0]/24,p[1]/24+.1])}}
+      if(r.br)B(lay-1,c[0],c[1]).ribbon(P,r.w+(r.riv?4.7:1.6),C('#cfc6b4'));else if(r.c<2||r.pv)B(lay-1,c[0],c[1]).ribbon(P,r.w+(r.pv?2:2.4),C('#b89a6d'));
+      G.ribbon(P,r.w+(RL.on&&r.c==2&&!r.pv?.7:0),C(rc[r.pv?1:r.c]),0,RL.on&&r.c<3?1:0)}
+    for(const p of[L[0],L[L.length-1]]){const G=B(lay,p[0],p[1]),k=C(rc[r.pv?1:r.c]),n=8;for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,o=r.w/2*(RL.on&&r.c==2&&!r.pv?.94:1);G.tri([p[0],0,p[1]],[p[0]+Math.sin(a)*o,0,p[1]+Math.cos(a)*o],[p[0]+Math.sin(b)*o,0,p[1]+Math.cos(b)*o],k,RL.on?[.5,0,.5,1,.5,2]:[p[0]/24,p[1]/24,p[0]/24+.1,p[1]/24,p[0]/24,p[1]/24+.1])}}
     if(r.c<2){let d=0;for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l;for(let t=(9-d%9)%9;t+3<l;t+=9){const x=a[0]+ux*t,z=a[1]+uz*t;B(-40,x,z).ribbon([[x,z],[x+ux*3.2,z+uz*3.2]],.16,[1,1,1])}d+=l}}}
-  q=new Geo();for(const l of W.rail)q.ribbon(l,3.4,[1,1,1],0,1.7);const rm=put(q,M.rail,-39);
+  edgeLines(B);q=new Geo();for(const l of W.rail)q.ribbon(l,3.4,[1,1,1],0,1.7);const rm=put(q,M.rail,-39);
   for(const k in big)put(big[k],big[k].l==-40?M.line:!RL.on?M.flat:big[k].l%2?M.pave:big[k].l>-48?M.road:M.ground,big[k].l);
   // hills
   const y=W.hy,hg=new Geo(),ck=(h,a)=>{const n=((a*7919)%13)/13;return h<3?C('#b99f68'):n<.25&&h>25?C('#a08a72'):n<.6?C('#8a8a4c'):C('#767f45')};

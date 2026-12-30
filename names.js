@@ -6,7 +6,7 @@ const KINDS=[
  {k:'sch',re:/school|matriculation|cbse/i,ta:'பள்ளி',wall:['#f7ecd2','#eef2e6','#f3e3d8','#e8eef4'],a:'',b:'#fffaf0',bg:'#1c4f8f',fg:'#ffffff'},
  {k:'coll',re:/college|ITI$/i,ta:'கல்லூரி',wall:['#f1e3c8','#ece6da'],a:'#8a3b2c',b:'#fffaf0',bg:'#12492f',fg:'#ffffff',col:1},
  {k:'hostel',re:/^[A-Z] block$|hostel|annexe/i,ta:'',wall:['#ecd9b8','#e6cfae'],a:'#b0563c',b:'#fff6e4',bg:'#173f7a',fg:'#ffffff'},
- {k:'vit',re:/block|tower|building|auditorium|hall|research park|guest house|stadium|sports/i,ta:'',wall:['#f0e6d2','#ece1cb'],a:'#2b5d7c',b:'#c56b3c',bg:'#173f7a',fg:'#ffffff',glass:1},
+ {k:'vit',re:/block|tower|building|auditorium|hall|research park|guest house|stadium|sports/i,ta:'',wall:['#f0e6d2','#ece1cb'],a:'#6f757c',b:'#d8d2c2',bg:'#173f7a',fg:'#ffffff',glass:1},
  {k:'stay',re:/hotel|inn|bank|mall|mansion|park|lodge|m square|paradise/i,ta:'',wall:['#f5efe2','#e9dccb'],a:'#7a4a2a',b:'#d9a52c',bg:'#2a1a12',fg:'#ffd98a',glass:1},
  {k:'shop',re:/./,ta:'',wall:['#f3ece0','#efe3d2','#e6ecee'],a:'#c0392b',b:'#f2b62d',bg:'#1b1b1f',fg:'#ffffff',shop:1}],SCOL=['#b0452f','#1f6f5c','#2f5f9f','#8a3b6a','#c0762a','#4a7a35'];
 // hospitals, hotels and offices that the map only marks with a dot: name, floors, size

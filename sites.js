@@ -28,7 +28,7 @@ function clearMoat(){const M_=W.flats.w.filter(p=>Math.hypot(p.P[0][0]+2550,p.P[
   for(const c of W.bins.values()){c.e=c.e.filter(e=>{const p=[e[1]/10,e[2]/10];if(Math.abs(p[0]+2560)>520||Math.abs(p[1]-2630)>560)return true;const[d,q]=near(...p);if(d>120||d>28&&over(p,q))return true;n++;return false})}
   // trees along the bank, a few steps back from the water
   srnd(29);for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=6;t<l;t+=17+rnd()*9)for(const s of[1,-1]){const o=(8+rnd()*3)*s,x=lerp(a[0],b[0],t/l)-(b[1]-a[1])/l*o,z=lerp(a[1],b[1],t/l)+(b[0]-a[0])/l*o;if(inPoly(Q,x,z)||M_.H.some(h=>inPoly(h,x,z))||near(x,z)[0]<6.5||offRoadBy(x,z)<3.2||solidMap(x,z)||x>-2330&&Math.abs(z-2600)<40)continue;treeAt(x,z)}}SITE.moat=n}
-function planSites(){offRoads();planCollector();planCity();clearMoat();planMissing();planNames();planOld();
+function planSites(){planCampus();offRoads();planCollector();planCity();clearMoat();planMissing();planNames();planOld();
   clearPoly([[-2546,2526],[-2506,2526],[-2506,2552],[-2546,2552]]);W.flats.g.push({k:5,col:'#b9ab96',P:[[-2541,2525],[-2511,2525],[-2511,2537.4],[-2541,2537.4]],H:[]});
   const v=bldAt(384,-2718,40);if(v){v.mine=1;SITE.vit=v;const c=[386,-2667.4];SITE.fx=386;SITE.fz=-2651;lawn(oval(...c,49,29,30,0,Math.PI));W.flats.g.push({k:5,col:'#c9b79c',P:oval(386,-2651,12.6,12.6),H:[]});for(const s of[-1,1]){treeAt(386+s*21,-2662);treeAt(386+s*31,-2659);treeAt(386+s*18,-2643.5)}const p=PLACES.find(p=>p.en=='VIT Main Gate');p.x=386;p.z=-2598}
   const h=bldAt(-1902,2222,16);if(h){h.mine=1;SITE.cmc=h;lawn([[-1904.6,2265.5],[-1904.8,2244],[-1901.5,2237.6],[-1895,2235.2],[-1888,2236.4],[-1884.4,2243],[-1883.4,2265]]);const p=PLACES.find(p=>p.en=='CMC Hospital');p.x=-1896;p.z=2266;clearPoly([[-1918,2269],[-1876,2269],[-1876,2292],[-1918,2292]])}
@@ -63,24 +63,6 @@ function gateway(x,z,h,w,o){const G=new Geo(),e=wallOf([x-Math.cos(h)*w/2,z+Math
   for(const[s,l]of[[-1,o.wl||0],[1,o.wr||0]])if(l){const t=s<0?-1-l/2:w+1+l/2;e.box(G,t,0,0,l,1.5,.3,o.wall||o.pier);e.box(G,t,0,1.5,l,.14,.46,o.trim);for(let i=0;i<=l/3.2;i++)e.box(G,s<0?-1-i*3.2:w+1+i*3.2,0,0,.5,1.95,.5,o.pier);for(let i=0;i<l/.32;i++)e.box(G,s<0?-1.2-i*.32:w+1.2+i*.32,0,1.64,.05,.7,.05,'#2c3331');W.solid.push(rectAt(...e.at(t),h,l,.4))}
   putG(G);for(const s of[1,-1]){const p=e.at(w/2,s*.38);board(scene,o.text,p[0],H-1.78,p[1],h+(s<0?Math.PI:0),Math.min(w-1.9,9.6),1.82,o.bg,o.fg,false)}}
 // ---- VIT: main building, porch, fountain and gate
-function dressVIT(){const P=SITE.vit.P,G=new Geo(),n=5,fh=3.7,H=n*fh;srnd(41);SITE.vit.lv=5;const cx=380,W0=wallsOf(P);
-  for(const w of W0){const mid=w.at(w.l/2),front=w.oz>.8&&Math.abs(mid[0]-cx)<16;dressWall(G,w,{n,fh,wall:'#efe5d0',trim:'#fffaf0',glass:'#2b5d7c',bay:4.1,ww:.74,wh:2.0,shade:.7,pil:.5,pilk:'#e3d5b8',base:'#8f6f56',skip:front?()=>true:null})}
-  roofOf(G,P,H,'#b7ab98','#fff7e8',1.1);
-  // the glass centre with a raised crown
-  const F=wallOf([cx-11,-2684.9],[cx+11,-2684.9]);F.box(G,11,-3,0,22,H+4.2,7,'#e6d6b6');F.box(G,11,.35,8.6,15,H-7.6,.6,'#234f6e',.95);for(let i=0;i<=6;i++)F.box(G,3.5+i*2.5,.72,8.6,.16,H-7.6,.14,'#dfe6ea',.6);for(let i=0;i<=4;i++)F.box(G,11,.72,8.6+i*(H-7.6)/4,15,.14,.12,'#dfe6ea',.6);
-  for(const s of[-1,1]){F.box(G,11+s*9.3,.5,0,3.2,H+5.6,1.4,'#fffaf0');for(let i=0;i<9;i++)F.box(G,11+s*9.3,1.24,1.5+i*2.4,2.2,.22,.12,'#d6b98a');F.box(G,11+s*9.3,.5,H+5.6,3.8,.5,2,'#c56b3c')}F.box(G,11,.2,H+4.2,18,.6,5,'#fffaf0');F.box(G,11,.2,H+4.8,15,.35,3.6,'#c56b3c');
-  // steps, doors and the porch over the drive
-  for(let i=0;i<4;i++)F.box(G,11,1.1+(3-i)*.32,i*.15,17,.15,2.2,'#d8cdb8');F.box(G,11,.4,.6,13.4,3.9,.3,'#1f3d4f',.9);for(let i=0;i<=8;i++)F.box(G,4.6+i*1.6,.58,.6,.12,3.9,.12,'#e9eef0',.5);
-  const y=7;for(const z of[-2682.4,-2675.9])for(const x of[-7.4,-2.6,2.6,7.4]){column(G,cx+x,z,0,y,.48,'#fff6e2');W.solid.push(rectAt(cx+x,z,0,1.1,1.1))}
-  G.box(cx,y,-2679.6,19.4,.55,10.6,'#fffaf0');G.box(cx,y+.55,-2679.6,18.4,.9,9.6,'#e6d6b6');G.box(cx,y+1.45,-2679.6,19,.2,10.2,'#c56b3c');for(let i=-3;i<=3;i++)for(const z of[-2682,-2677]){const u=G.u.length;G.box(cx+i*2.6,y-.06,z,.5,.06,.5,'#fff0c4',{bot:1});for(let q=u+1;q<G.u.length;q+=2)G.u[q]=1}
-  // rooftop: lift rooms and tanks
-  for(const x of[-28,0,28]){G.box(cx+4+x,H,-2716,10,3.4,8,'#e6dcc6');G.box(cx+4+x,H+3.4,-2716,10.6,.3,8.6,'#fffaf0');G.cyl(cx+4+x-2,H+3.7,-2716,1.3,1.9,'#1d1d20',14,1.15)}
-  // lawn: hedges, beds, lamps, flags
-  const q=oval(386,-2667.4,47.6,27.6,26,.05,Math.PI-.05);hedge(G,q,.6,.8,'#3f6b2c',0);hedge(G,[[339.5,-2665.6],[371,-2665.6]],.6,.8,'#3f6b2c',0);hedge(G,[[401,-2665.6],[432.5,-2665.6]],.6,.8,'#3f6b2c',0);for(let i=0;i<8;i++){const a=(i+.5)/8*TAU,x=386+Math.cos(a)*14.4,z=-2651+Math.sin(a)*12.6;if(z<-2664.5||z>-2641.5)continue;blooms(G,x,z,1.7,26,[['#e0303a','#ff8a12'],['#ffc527','#fff3da'],['#d81159','#ffffff']][i%3])}
-  for(const s of[-1,1]){lampPost(G,386+s*13.6,-2660);lampPost(G,386+s*13.6,-2643);flagPole(G,386+s*25,-2651,11)}
-  putG(G);fountain(386,-2651);
-  signOn(wallOf([cx-11,-2684],[cx+11,-2684]),11,.25,H+1.35,13.4,2.7,['V I T'],'#173f7a','#ffffff');signOn(wallOf([cx-11,-2684],[cx+11,-2684]),11,.25,H+.35,13.4,1,['வேலூர் தொழில்நுட்ப நிறுவனம்'],'#fffaf0','#173f7a');
-  const g=nearRoad(386,-2625,e=>e.c==2);gateway(g.x,g.z,0,g.e.w+6,{h:7.4,base:'#8f6f56',pier:'#efe5d0',trim:'#c56b3c',beam:'#fffaf0',text:['VIT  VELLORE','வி.ஐ.டி வேலூர்'],bg:'#173f7a',fg:'#ffffff'})}
 // ---- CMC: the stone chapel front behind the lawn
 function dressCMC(){const P=SITE.cmc.P,G=new Geo(),n=3,fh=3.7,H=n*fh;srnd(52);const cx=-1894.6,ws=wallsOf(P),f=ws.filter(w=>w.oz>.8).sort((a,b)=>b.l-a.l)[0],tc=clamp((cx-f.at(0)[0])/f.dx,8,f.l-8);SITE.cmc.lv=3;const st='#a89e90',s2='#8d8477',cr='#f1ead9';
   for(const w of ws)dressWall(G,w,{n,fh,wall:cr,trim:'#cfc5b2',glass:'#34505c',bay:3.7,ww:.5,wh:2.0,shade:.5,pil:.42,pilk:st,base:s2,skip:w==f?t=>Math.abs(t-tc)<8.4:null});roofOf(G,P,H,'#b3a895','#f7f1e2',.9);
@@ -186,4 +168,4 @@ function dressSchools(){for(const s of SCHOOLS){const o=s.bld3;if(!o)continue;sr
     const p=s.own?f.at(tc+9,7):s.at(4.5,s.D-14.6);if(offRoadBy(...p)>1&&!occupied(...p))flagPole(G,p[0],p[1],8.5);putG(G);
     // gate posts and a name arch at the road
     if(!s.own){const g=s.at(4,.2),e=new Geo(),w=wallOf(s.at(.5,.2),s.at(7.5,.2)),k=s.n[0]=='I'?'#b5654a':'#f6d98f';for(const t of[0,w.l]){w.box(e,t,0,0,.9,3.4,.9,k);w.box(e,t,0,3.4,1.15,.25,1.15,'#fffaf0');W.solid.push(rectAt(...w.at(t),s.h,.95,.95))}putG(e)}}}
-function dressSites(){dressCity();dressCollector();dressNames();dressTemple();dressOdai();if(SITE.vit)dressVIT();if(SITE.cmc)dressCMC();if(SITE.gc)dressGreen();dressSchools()}
+function dressSites(){dressCity();dressCollector();dressNames();dressTemple();dressOdai();if(SITE.vit)dressMGR();dressCampus();if(SITE.cmc)dressCMC();if(SITE.gc)dressGreen();dressSchools()}
