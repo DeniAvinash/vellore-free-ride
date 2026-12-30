@@ -20,7 +20,7 @@ const CATS={sight:['Sights','#b3541e','M12 2l3 6.6 7 .7-5.3 4.8 1.600 7L12 17.40
 const MORE=`Government Museum|sight|-2433|2785;Victoria Memorial Pillar|sight|-2169|3114;Muthu Mandapam|sight|-1996|1077;Sepoy Mutiny Pillar|sight|-2327|2309;Periyar Statue|sight|-1173|-594;Thiruvalluvar Statue|sight|483|-3006
 Sevur Station|transport|4093|-3001
 Naruvi Hospitals|hospital|-1198|1165;Govt Pentland Hospital|hospital|-1923|3208;Schell Eye Hospital|hospital|-2053|3495;Gita Mathai Hospital|hospital|-1340|3179;Fathima Hospital|hospital|-1459|3060;Kumaran Hospital|hospital|-1626|-141;Sakthi Amma Hospital|hospital|1295|951;Lakshmi Hospital|hospital|-1669|-2635;Jansi Hospital|hospital|-4301|2528;Sandhya Hospital|hospital|1747|705;Nalam Hospital|hospital|143|1104;Sarada Hospital|hospital|482|1358;VIT Health Centre|hospital|246|-2749
-Fire Station|service|-2292|3378;Head Post Office|service|-2212|3207;Gandhi Nagar Post Office|service|-1165|-1162;District Central Library|service|-2256|3369
+Fire Station|service|-2292|3378;Head Post Office|service|-2178|3222;Gandhi Nagar Post Office|service|-1165|-1162;District Central Library|service|-2256|3369
 GRT Jewellers|shop|-1553|1250;Jos Alukkas|shop|-2081|1893;Ramanas Mall|shop|-1537|-606;More Supermarket|shop|-1160|-1252
 Fort Park|park|-2260|2660;Children's Park|park|-2304|2449;Periyar Park|park|-2557|3021;Kalpana Chawla Ground|park|454|-2627;Greenos|park|655|-2738
 Benzz Park|stay|-2058|1738;Hotel Grand Krishna|stay|2544|501;SMS Grand Inn|stay|-47|1054;C.M. Guest House|stay|-1394|1272;M Square|stay|-2076|1921;Mount Paradise|stay|-369|1024`;

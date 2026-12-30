@@ -42,7 +42,7 @@ function bridges(){for(const r of W.roads){if(!r.br||r.over||r.c>2)continue;cons
 
 // ---- schools marked on the map: a cleared yard, a simple building, yellow buses and pupils
 const SCHOOLS=[['Govt Higher Secondary School',12.9378,79.156],['Vallalar School',12.939,79.1673],['Shrishti School',12.9686,79.1681,1],['Narayana School',12.9699,79.15],['Auxilium Girls School',12.9563,79.1451],['Don Bosco School',12.9536,79.1416],['Venkateswara School',12.9138,79.1315],['Trinity School',12.9458,79.145],['Govt Girls School',12.9271,79.1354],['Voorhees School',12.9126,79.1327],['Holy Cross School',12.9383,79.1632],['Govt Primary School',12.9692,79.1378],['Edatheru School',12.9218,79.1394],['Sathuvachari School',12.941,79.1589],['Ida Scudder School',12.945366,79.134991]].map(s=>({n:s[0],x:(s[2]-79.152375)*108491,z:-(s[1]-12.94467)*110600,own:s[3]}));
-function schools(){for(const s of SCHOOLS)if(plot(s,[[44,32],[36,28],[28,26]])&&!s.own)addBuilding(s,-s.L/2+3,s.L/2-3,s.D-10.5,s.D-1.5,2)}
+function schools(){for(const s of SCHOOLS)if(plot(s,[[44,32],[36,28],[28,26]])&&!s.own){addBuilding(s,-s.L/2+3,s.L/2-3,s.D-10.5,s.D-1.5,2);FACE[s.n]=s.at(0,s.D-11)}}
 const solidMap=(x,z)=>{const i=Math.floor(x/CS)+2000,j=Math.floor(z/CS)+2000;for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const c=W.bins.get(key(a,b));if(c&&c.h.some(o=>Math.abs(o.c[0]-x)<90&&Math.abs(o.c[1]-z)<90&&inPoly(o.P,x,z)))return true;if(c)for(const s of[...c.q,...c.f,...c.b])if(Math.hypot((s[0][0]+s[1][0])/2-x,(s[0][1]+s[1][1])/2-z)<3.5)return true}return W.flats.w.some(p=>inPoly(p.P,x,z))||W.flats.v.some(p=>inPoly(p.P,x,z))};
 // boys-only and girls-only campuses: 'm', 'f', or nothing
 const ONLY={'Don Bosco School':'m','Auxilium Girls School':'f','Govt Girls School':'f','Auxilium College':'f'};
