@@ -80,7 +80,7 @@ const PLACES=[
 // ---- data index
 const W={bins:new Map(),chunks:new Map(),segs:new Map(),nodes:[],edges:[],roads:[],mapRoads:[],water:[],river:[],green:[],named:[]};
 const key=(i,j)=>i*4096+j, bin=(x,z)=>{const k=key(Math.floor(x/CS)+2000,Math.floor(z/CS)+2000);let b=W.bins.get(k);if(!b)W.bins.set(k,b={h:[],e:[],p:[],f:[],q:[],b:[],lamp:[]});return b};
-const HH=(x,z)=>(HFS&&hfY(x,z))??HH0(x,z),HH0=(x,z)=>x>-3100&&x<4300&&(z<-2900||z>2200&&x<-2850)&&platAt(x,z)||hillAt(x,z);
+const HH=(x,z)=>(PITS.length?pitGround(x,z):null)??(HFS&&hfY(x,z))??HH0(x,z),HH0=(x,z)=>x>-3100&&x<4300&&(z<-2900||z>2200&&x<-2850)&&platAt(x,z)||hillAt(x,z);
 const hillAt=(x,z)=>{const y=W.hy;if(!y)return 0;const a=(x-y.x)/y.s,b=(z-y.z)/y.s,i=Math.floor(a),j=Math.floor(b);if(i<0||j<0||i>=y.w-1||j>=y.h-1)return 0;const u=a-i,v=b-j,g=y.d,o=j*y.w+i;const s=g[o]+g[o+1]+g[o+y.w]+g[o+y.w+1];if(!s)return 0;const A=g[o]||-1.5,B=g[o+y.w]||-1.5,E=g[o+y.w+1]||-1.5,D=g[o+1]||-1.5;return Math.max(0,v>u?A+v*(B-A)+u*(E-B):A+u*(D-A)+v*(E-D))};
 const cen=P=>{let x=0,z=0;for(const p of P){x+=p[0];z+=p[1]}return[x/P.length,z/P.length]};
 
@@ -192,7 +192,7 @@ function buildChunk(i,j){
     if(o.st)(ch.ad??=[]).push(o);
     if(o.k==3){rim(G,P.map(p=>[lerp(p[0],o.c[0],-.01),lerp(p[1],o.c[1],-.01)]),3.1,.9,C(rpick(['#d8262c','#0c4f55','#f4a900','#8e1b6a'])))}}
   for(const p of b.p)RL.on?plantTree(ch,p[0],p[1],G):tree(G,p[0],p[1]);
-  for(const[a,c]of b.f){sideWall(T,a,c,0,8.5,4.6,C('#b7a68c'),1);ch.seg.push([a,c,2.6]);const l=Math.hypot(c[0]-a[0],c[1]-a[1]),n=l/2.6|0;for(let i=0;i<n;i++){const t=(i+.5)/n;T.box(lerp(a[0],c[0],t),8.5,lerp(a[1],c[1],t),1.5,1.4,4.6,'#a8967c',{r:-Math.atan2(c[1]-a[1],c[0]-a[0])})}}
+  for(const[a,c]of b.f){fortWall(T,a,c);ch.seg.push([a,c,2.6])}
   for(const[a,c]of b.q){sideWall(G,a,c,0,1.9,.3,C('#dccbb0'));ch.seg.push([a,c,.25])}
   for(const[a,c]of b.k||[]){sideWall(G,a,c,-.2,1.15,.28,C('#e6ddca'));ch.seg.push([a,c,.2])}
   for(const[a,c]of b.b){ch.seg.push([a,c,.5]);sideWall(G,a,c,-.2,.5,.8,C('#a99a80'))}

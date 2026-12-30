@@ -77,7 +77,7 @@ let na=3;function nature(dt){const t=AC.currentTime;if(!wsh){const s=AC.createBu
 // ---- trains: wheels, horn and station announcements
 let clk=null,nan=4;const hornAt=t=>{if(!AC||!started||paused)return;const o=at3(t.car[0][0],t.car[0][1],.9,70);for(const[at,d]of[[0,.5],[.62,1.3]])for(const f of[277,349,415])tone(f,d,'sawtooth',.075,at,o)};
 function rails(dt){const t=AC.currentTime;if(!clk&&BUF.train){const s=AC.createBufferSource();s.buffer=BUF.train;s.loop=true;s.loopStart=.6;s.loopEnd=4.6;clk=AC.createGain();clk.gain.value=0;clk.src=s;s.connect(clk).connect(SFX);s.start()}
-  let d=1e9,v=0;for(const q of TR)for(const c of q.car){const k=Math.hypot(c[0]-P.x,c[1]-P.z);if(k<d){d=k;v=q.v}}if(clk){clk.gain.setTargetAtTime(d<170?.5*Math.min(1,v/14)*(1-d/170)**1.7:0,t,.15);clk.src.playbackRate.setTargetAtTime(.55+v/40,t,.2)}
+  let d=1e9,v=0;for(const q of[...TR,XP])for(const c of q.car){const k=Math.hypot(c[0]-P.x,c[1]-P.z);if(k<d){d=k;v=q.v}}if(clk){clk.gain.setTargetAtTime(d<170?.5*Math.min(1,v/14)*(1-d/170)**1.7:0,t,.15);clk.src.playbackRate.setTargetAtTime(.55+v/40,t,.2)}
   nan-=dt;if(nan<0&&BUF.ann){const s=STN.find(s=>Math.hypot(s.x-P.x,s.z-P.z)<100);nan=3;if(s){const o=[880,660,784];o.forEach((f,i)=>tone(f,.5,'sine',.1,i*.26,at3(s.x,s.z,1,60)));const i=(rails.i=((rails.i??-1)+1)%3),c=CLIP.ann[i],q=s;setTimeout(()=>{if(AC&&!paused)play(BUF.ann,at3(q.x,q.z,1,60),c[0],c[1])},900);nan=c[1]+28+Math.random()*15}}}
 
 // ---- cinema drums and whistles, temple and church bells
