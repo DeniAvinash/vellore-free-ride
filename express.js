@@ -1,5 +1,5 @@
 // Non-stop trains on the main line through Katpadi and past VIT: one goes by every fifteen seconds.
-const XV=35,XGAP=XV*15,XN=6,XLEN=17.4+XN*21.4,XP={car:[],v:XV},XT=[];let xt=0;
+const XV=35,XGAP=XV*30,XN=6,XLEN=17.4+XN*21.4,XP={car:[],v:XV},XT=[];let xt=0;
 function planExpress(){const R=W.rail,rv=L=>[...L].reverse(),far=(L,x,z)=>Math.min(Math.hypot(L[0][0]-x,L[0][1]-z),Math.hypot(L[L.length-1][0]-x,L[L.length-1][1]-z)),pick_=(a,b)=>{const L=R.find(L=>Math.hypot(L[0][0]-a[0],L[0][1]-a[1])<4&&Math.hypot(L[L.length-1][0]-b[0],L[L.length-1][1]-b[1])<4);return L||[]};
   // the stopping trains keep to the northern track all the way, the fast ones to the southern
   const n1=pick_([-1027,-2956],[2176,-3272]),n2=pick_([2317,-3293],[6115,-2819]),L=W.train,k=L.findIndex((p,i)=>p[0]>-1010&&p[0]<-700&&p[1]<-2800&&L[i-1]&&L[i-1][0]<p[0]);if(k>0&&n1.length&&n2.length)W.train=[...L.slice(0,k),...n1.filter(p=>p[0]>L[k-1][0]+25),...n2];
