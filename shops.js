@@ -2,19 +2,19 @@
 // n, x, z, Tamil name, look: a wall, b accent, t trim, k skin, c crown, lv floors
 const JWL=[
  {n:'Jos Alukkas',ta:'ஜாஸ் ஆலுக்காஸ்',x:-2081,z:1893,j:1,a:'#7a1230',b:'#d9a83c',t:'#f6e3b0',k:'glass',c:'arch',lv:4},
- {n:'Ramraj Cotton',ta:'ராம்ராஜ் காட்டன்',x:-2085,z:1845,a:'#f7f6f0',b:'#1d4f91',t:'#c9a24a',k:'white',c:'flat',lv:3},
- {n:'Khazana Jewellery',ta:'கஜானா ஜுவல்லரி',x:-2228,z:3425,j:1,a:'#f2ead8',b:'#8a1c2c',t:'#c9993a',k:'lattice',c:'step',lv:4},
- {n:'Lalithaa Jewellery',ta:'லலிதா ஜுவல்லரி',x:-2232,z:3460,j:1,a:'#fbf6ea',b:'#b3142a',t:'#d9a83c',k:'fins',c:'arch',lv:5},
- {n:'Kalyan Jewellers',ta:'கல்யாண் ஜுவல்லர்ஸ்',x:-2236,z:3495,j:1,a:'#e9dcc2',b:'#6b1420',t:'#d8b25a',k:'arches',c:'dome',lv:4},
- {n:'Max Fashion',ta:'மேக்ஸ் ஃபேஷன்',x:-2240,z:3530,a:'#f4f6f8',b:'#1b3f8f',t:'#e8402c',k:'bands',c:'flat',lv:3},
- {n:'Manyavar',ta:'மான்யவர்',x:-2230,z:3579,a:'#5a1a1e',b:'#c79a4a',t:'#f1dfb8',k:'arches',c:'flat',lv:3},
- {n:'Trends',ta:'ட்ரெண்ட்ஸ்',x:-2226,z:3385,a:'#ffffff',b:'#d6243c',t:'#2b2f36',k:'glass',c:'step',lv:3},
- {n:'Malabar Gold & Diamonds',ta:'மலபார் கோல்டு',x:-2224,z:3245,j:1,a:'#3b0f1c',b:'#e0b04a',t:'#f8e7bd',k:'lattice',c:'arch',lv:4},
- {n:'Joyalukkas',ta:'ஜோய்ஆலுக்காஸ்',x:-2218,z:3180,j:1,a:'#f6efe2',b:'#a8182c',t:'#cf9f3c',k:'glass',c:'dome',lv:5},
- {n:'Tanishq',ta:'தனிஷ்க்',x:-2218,z:3100,j:1,a:'#efe6d6',b:'#7c2230',t:'#b98b46',k:'fins',c:'flat',lv:3},
- {n:'India Silk House',ta:'இந்தியா சில்க் ஹவுஸ்',x:-2224,z:3045,a:'#0f5a50',b:'#e6b23c',t:'#fff1cf',k:'drapes',c:'arch',lv:3},
- {n:'Darling Residency',ta:'டார்லிங் ரெசிடென்சி',x:-2214,z:3140,hot:1,a:'#f3e9d6',b:'#8a5a2c',t:'#5d6b3c',k:'rooms',c:'step',lv:5},
- {n:'Barbeque Nation',ta:'பார்பெக்யூ நேஷன்',x:-2226,z:3345,hot:1,a:'#2b2422',b:'#e2571e',t:'#f2c04a',k:'glass',c:'flat',lv:3},
+ {n:'Ramraj Cotton',ta:'ராம்ராஜ் காட்டன்',x:-2042,z:1913,a:'#f7f6f0',b:'#1d4f91',t:'#c9a24a',k:'white',c:'flat',lv:3},
+ {n:'Khazana Jewellery',ta:'கஜானா ஜுவல்லரி',x:-2212,z:3503,j:1,a:'#f2ead8',b:'#8a1c2c',t:'#c9993a',k:'lattice',c:'step',lv:4},
+ {n:'Lalithaa Jewellery',ta:'லலிதா ஜுவல்லரி',x:-2202,z:3489,j:1,a:'#fbf6ea',b:'#b3142a',t:'#d9a83c',k:'fins',c:'arch',lv:5},
+ {n:'Kalyan Jewellers',ta:'கல்யாண் ஜுவல்லர்ஸ்',x:-1500,z:1164,j:1,a:'#e9dcc2',b:'#6b1420',t:'#d8b25a',k:'arches',c:'dome',lv:4},
+ {n:'Max Fashion',ta:'மேக்ஸ் ஃபேஷன்',x:-2234,z:3672,a:'#f4f6f8',b:'#1b3f8f',t:'#e8402c',k:'bands',c:'flat',lv:3},
+ {n:'Manyavar',ta:'மான்யவர்',x:-2226,z:3578,a:'#5a1a1e',b:'#c79a4a',t:'#f1dfb8',k:'arches',c:'flat',lv:3},
+ {n:'Trends',ta:'ட்ரெண்ட்ஸ்',x:-2239,z:3941,a:'#ffffff',b:'#d6243c',t:'#2b2f36',k:'glass',c:'step',lv:3},
+ {n:'Malabar Gold & Diamonds',ta:'மலபார் கோல்டு',x:-2241,z:3775,j:1,a:'#3b0f1c',b:'#e0b04a',t:'#f8e7bd',k:'lattice',c:'arch',lv:4},
+ {n:'Joyalukkas',ta:'ஜோய்ஆலுக்காஸ்',x:-2208,z:3874,j:1,a:'#f6efe2',b:'#a8182c',t:'#cf9f3c',k:'glass',c:'dome',lv:5},
+ {n:'Tanishq',ta:'தனிஷ்க்',x:-1474,z:1109,j:1,a:'#efe6d6',b:'#7c2230',t:'#b98b46',k:'fins',c:'flat',lv:3},
+ {n:'India Silk House',ta:'இந்தியா சில்க் ஹவுஸ்',x:-2120,z:3190,a:'#0f5a50',b:'#e6b23c',t:'#fff1cf',k:'drapes',c:'arch',lv:3},
+ {n:'Darling Residency',ta:'டார்லிங் ரெசிடென்சி',x:-2208,z:4084,hot:1,a:'#f3e9d6',b:'#8a5a2c',t:'#5d6b3c',k:'rooms',c:'step',lv:5},
+ {n:'Barbeque Nation',ta:'பார்பெக்யூ நேஷன்',x:-2244,z:3953,hot:1,a:'#2b2422',b:'#e2571e',t:'#f2c04a',k:'glass',c:'flat',lv:3},
  {n:'Hotel Aryaas',ta:'ஹோட்டல் ஆர்யாஸ்',x:-1640,z:1366,hot:1,a:'#fff5df',b:'#1c7a45',t:'#d9471f',k:'arches',c:'tile',lv:2}];
 // looks for the showrooms and eating houses that were already standing
 const CLOX={'The Chennai Silks':{a:'#8e1b3a',b:'#e6b23c',t:'#fff1cf',k:'drapes',c:'arch'},'Pachayappas Silks':{a:'#54307a',b:'#e9c25a',t:'#fbf1dc',k:'arches',c:'dome'},'Raymond':{a:'#1f2a3d',b:'#a9803f',t:'#e9e4d8',k:'glass',c:'flat'},'Metro':{a:'#b3541e',b:'#ffe0a8',t:'#5a2410',k:'bands',c:'step'}};
@@ -99,10 +99,10 @@ function dressCinema(s){const q=s.sty,o=s.bld;if(!q||!o)return;const G=new Geo()
   // the glass lobby under the posters, and the ticket window
   B(0,.08,.1,Math.min(W_*.5,12),1.35,.08,'#8fb0ba',.95,1);for(let i=0;i<=6;i++)B(-Math.min(W_*.25,6)+i*Math.min(W_*.5,12)/6,.14,.1,.08,1.35,.08,'#e9e6dc');putG(G);if(L.p.length){const m=new THREE.Mesh(L.make(),new THREE.MeshBasicMaterial({vertexColors:true}));scene.add(m)}}
 function dressShops(){careReady=1;parkShowrooms();for(const s of JWL)if(s.ok)dressShop(s);for(const s of CIN)if(s.ok&&s.sty)dressCinema(s);
-  for(const s of CLO){const q=CLOX[s.n];if(!s.ok||!q||s.own||!s.d)continue;const G=new Geo(),f=frontOf(s,s.w,s.D-1-s.d),lv=s.big?4:s.L>24?3:2,H=4.3+lv*3.1;srnd(s.x|0);clad(G,f,s.w,4.3,H,q);crown(G,f,s.w,H,q);putG(G)}
+  for(const s of CLO){const q=CLOX[s.n];if(!s.ok||!q||s.own||!s.d)continue;const G=new Geo(),f=frontOf(s,s.w,s.D-1-s.d),lv=s.big?4:s.L>24?3:2,H=4.3+lv*3.1;srnd(s.x|0);clad(G,f,s.w,4.3,H,q);crown(G,f,s.w,H,q);if(s.big){const p=s.n[0]=='P',w=Math.min(s.w-3,26);f.box(G,f.l/2,.5,4.25,w+.5,4.1,.5,'#d9a83c',.6);nameB(f,f.l/2,.8,4.45,w,3.7,[p?'பச்சையப்பாஸ் சில்க்ஸ்':'தி சென்னை சில்க்ஸ்',s.n.toUpperCase()],p?'#4a1f78':'#7a1230','#ffe27a','#ffe27a')}putG(G)}
   FOOD.forEach((s,i)=>{if(!s.ok||!s.d)return;const q=FOODX.find(r=>r[0].test(s.n))[1],G=new Geo(),f=frontOf(s,s.w,s.D-.8-s.d);srnd(i*7+3);clad(G,f,s.w,3.72,6.9,q);crown(G,f,s.w,6.95,q);putG(G)})}
 // ---- hospitals, clinics, pharmacies and grocery stores, from the names on the map. Built as you come near, hidden when far.
-const GROC=[['Reliance SMART Superstore',-2222,3372],['Fresh Market',760,820],['Saravana Stores Grocery',1010,880],['Provision Stores',-1556,-2374]];
+const GROC=[['Fresh Market',760,820],['Saravana Stores Grocery',1010,880],['Provision Stores',-1556,-2374]];
 const CARE=[],PHC_=[['PHC, Konavattam',-4163,2449],['PHC, Alamelumangapuram',4053,14],['Tharapadavedu UPHC',-1787,-1969],['Senur PHC',-4763,-396],['PHC, Brammapuram',1642,-2439]];let careReady=0;
 const CP=[['#f4f7f7','#1f7f8c','#e8f2f0'],['#f6efe2','#2a5fa0','#ffffff'],['#eaf1ea','#2f7a4f','#ffffff'],['#f7eee9','#a83a4a','#ffffff'],['#eef0f6','#3f4f9a','#f0f4ff'],['#fbf3dc','#b5702a','#fffaf0'],['#e6eef2','#17607a','#ffffff']];
 function planCare(){const nm=s=>s.toLowerCase().replace(/^dr\.? |[^a-z]/g,''),seen=REAL.kum?[[REAL.kum.n,...REAL.kum.c]]:[],near=(n,x,z)=>seen.some(q=>Math.hypot(q[1]-x,q[2]-z)<190&&nm(q[0]).slice(0,5)==nm(n).slice(0,5));

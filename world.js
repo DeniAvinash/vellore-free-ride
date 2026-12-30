@@ -87,7 +87,7 @@ const cen=P=>{let x=0,z=0;for(const p of P){x+=p[0];z+=p[1]}return[x/P.length,z/
 function indexData(D){
   const rail=[],flats={g:[],w:[],v:[],s:[]};
   for(const r of D)switch(r[0]){
-    case'm':W.hx=r[1]/10;W.hz=r[2]/10;break;
+    case'm':W.hx=r[1]/10;W.hz=r[2]/10;W.hs=(r[3]||r[2])/10;break;
     case'r':W.roads.push({c:r[1],w:r[2]/10,ow:r[3],br:r[4],n:r[5],L:dec(r[6])});break;
     case'g':flats.g.push({k:r[1],P:dec(r[2]),H:r[3].map(dec)});break;
     case'w':case'v':flats[r[0]].push({P:dec(r[1]),H:r[2].map(dec)});break;

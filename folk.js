@@ -1,7 +1,7 @@
 // People for High graphics: rounded bodies, faces, draped clothes, and a walk that bends at the knee.
 // While a figure is built, every point also records which limb it belongs to, for the walk.
 const HIP=.92,SHO=1.38,sgn=x=>x<0?-1:1;
-Geo.prototype.lw=function(x,y){const m=this.mode;if(m=='leg')return[sgn(x),HIP];if(m=='arm')return[sgn(x),SHO];if(m=='cloth'&&y<.9)return[clamp(x/.11,-1,1)*.66*clamp((.9-y)/.45,0,1),HIP];return[0,0]};
+Geo.prototype.lw=function(x,y){const m=this.mode;if(m=='leg')return[sgn(x),HIP];if(m=='arm')return[sgn(x),SHO];if(m=='cloth'&&y<.9)return[clamp(x/.11,-1,1)*.8*clamp((.9-y)/.45,0,1),HIP];return[0,0]};
 {const t0=Geo.prototype.tri,t2=Geo.prototype.tri2,b0=Geo.prototype.box;
  const note=(g,V)=>{for(const v of V)g.L.push(...g.lw(v[0],v[1]));for(let i=1;i<=6;i+=2){g.u[g.u.length-i]=0;g.u[g.u.length-i-1]=g.pt||0}};
  Geo.prototype.tri=function(a,b,c,k,u){t0.call(this,a,b,c,k,u);if(this.L)note(this,[a,b,c])};
@@ -48,7 +48,7 @@ let manReal=function(g,sh,pt,sk,ha){const seed=(C(sh)[0]*97+C(sk)[1]*53+C(pt)[2]
   g.form([[hem?.80:.90,hem?.186:.178,hem?.146:.128,0,0],[.98,.166,.120],[1.12,.178,.122,0,.004],[1.27,.198,.122,0,.004],[1.36,.186,.106],[1.415,.128,.086,0,-.006],[1.455,.078,.068,0,-.008],[1.475,.060,.058,0,-.008]],sh);
   g.pt=0;g.sheet((u,v)=>{const a=lerp(.55,2.6,u);return[Math.cos(a)*lerp(.062,.088,v),lerp(1.485,1.445,v)-Math.sin(a)*.012,-.006+Math.sin(a)*lerp(.064,.090,v)]},6,1,C(sh).map(v=>v*.86),{ctr:[0,1.4,0]});if(!hem)g.form([[.925,.174,.127],[.962,.172,.125]],'#241a14')
   for(let i=0;i<5;i++)g.ball(0,1.36-i*.085,.108+.018*Math.sin(i*.75+.4),.006,.006,.004,'#efe9dc',{n:4});arms(g,sh,sk,{pt:pale?6:1});face(g,sk,{tache:seed>.42,beard:seed<.12});hair(g,ha)}
-let ladyReal=function(g,sr,bl,sk='#7d4f35'){const pn=g.plain;const gold='#d9a52c';shoes(g,sk,'#5a3626');g.mode='cloth';g.pt=pn?6:2;g.form([[.018,.196,.178],[.16,.180,.160],[.42,.168,.146],[.70,.180,.150],[.88,.176,.136],[.99,.146,.112]],sr,{n:RL.fine?28:18,pl:.055});g.mode='';
+let ladyReal=function(g,sr,bl,sk='#7d4f35'){const pn=g.plain;const gold='#d9a52c';shoes(g,sk,'#5a3626');g.mode='cloth';g.pt=pn?6:2;g.form([[.055,.200,.185],[.16,.180,.160],[.42,.168,.146],[.70,.180,.150],[.88,.176,.136],[.99,.146,.112]],sr,{n:RL.fine?28:18,pl:.055});g.mode='';
   g.pt=4;g.form([[.97,.140,.106],[1.07,.137,.103]],sk);g.pt=6;g.form([[1.045,.140,.106],[1.14,.150,.118,0,.012],[1.22,.160,.128,0,.022],[1.31,.170,.108,0,.006],[1.37,.158,.094],[1.415,.105,.078,0,-.006],[1.44,.07,.064,0,-.006]],bl);arms(g,bl,sk,{w:.18,sl:.62,pt:6,gold,full:pn});
   // the sari's free end: up across the chest, over the left shoulder and down the back
   g.pt=pn?6:2;const L=[[-.155,.96,.085,.05,.10],[-.08,1.10,.135,.07,.10],[.03,1.24,.158,.085,.07],[.115,1.36,.112,.08,.04],[.145,1.418,.0,.07,.0],[.135,1.34,-.108,.085,-.02],[.105,1.12,-.128,.10,-.02],[.08,.86,-.158,.105,-.01],[.075,.60,-.178,.11,0]],m=L.length-1;g.sheet((u,v)=>{const q=Math.min(m-1,Math.floor(u*m+1e-6)),f=u*m-q,A=L[q],B=L[q+1],w=v*2-1,fold=Math.sin(v*14)*.006;return[lerp(A[0],B[0],f)+w*lerp(A[3],B[3],f),lerp(A[1],B[1],f)-w*lerp(A[4],B[4],f),lerp(A[2],B[2],f)+fold*(u<.5?1:-1)]},RL.fine?24:m*1,RL.fine?6:3,sr,{ctr:[0,1.1,0]});
