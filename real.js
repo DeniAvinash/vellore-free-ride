@@ -2,12 +2,14 @@
 // Tree shapes were grown with EZ-Tree by Daniel Greenheck (MIT); the surfaces were made for this game.
 const TREES=[{"b":[0,4644],"l":[65016,4692]},{"b":[130704,5436],"l":[206808,4764]},{"b":[273504,1296],"l":[291648,1176]},{"b":[308112,540],"l":[315672,1224]},{"b":[332808,540],"l":[340368,1224]}];
 const RL={on:true,T:{},u:{sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color()},st:{value:new THREE.Color()},sh:{value:new THREE.Color()},lm:{value:0}},buf:null};
-// Three levels: low, high and ultra. Phones begin on high. If the last run was cut off by the browser, begin one level lower, so the
+// Three levels: low, high and ultra. Every device begins on ultra and is eased down only if it struggles. If the last run was cut off by the browser, begin one level lower, so the
 // page can never fall into a loop of loading and dying.
-const LV=(()=>{const L=['low','high','ultra'],g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},p=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}},mem=/^vg:(\w+)/.exec(window.name||''),old=g('vellore-gfx');
-  const pick=g('vellore-lv')||mem?.[1]||(old=='low'?'low':null);let n=L.indexOf(pick);if(n<0)n=matchMedia('(pointer:coarse)').matches?1:2;if(/low/.test(location.hash))n=0;
-  const q={pick:L.includes(pick)?pick:null,weak:false,set(v){p('vellore-lv',v);p('vellore-fx');p('vellore-gfx');p('vellore-run');try{window.name='vg:'+v}catch(e){}}};
-  if(g('vellore-run')){if(n)q.set(L[--n]);else q.weak=true;q.fell=true}q.n=n;q.name=['Low','High','Ultra'][n];q.next=L[(n+1)%3];
+const LV=(()=>{const L=['low','high','ultra'],g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},p=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}},mem=/^vg:(\w+)/.exec(window.name||'');
+  const pick=g('vellore-lv')||mem?.[1]||null;let n=L.indexOf(pick);if(n<0)n=2;if(/low/.test(location.hash))n=0;
+  const q={pick:L.includes(pick)?pick:null,weak:false,set(v){p('vellore-lv',v);p('vellore-ease');p('vellore-gfx');p('vellore-run');try{window.name='vg:'+v}catch(e){}}};
+  if(g('vellore-run')){if(n)q.set(L[--n]);else q.weak=true;q.fell=true}q.n=n;q.name=['Low','High','Ultra'][n];q.next=L[(n+1)%3];q.under=L[Math.max(0,n-1)];q.id=L[n];
+  // one quiet restart at a lower level is allowed, but never from a page that is itself a restart
+  q.drop=()=>{let t='';try{t=performance.getEntriesByType('navigation')[0].type}catch(e){}if(!n||q.pick||t=='reload')return false;q.set(q.under);location.reload();return true};
   const mark=()=>document.hidden?p('vellore-run'):p('vellore-run','1');mark();document.addEventListener('visibilitychange',mark);addEventListener('pagehide',()=>p('vellore-run'));addEventListener('pageshow',mark);return q})();
 RL.on=LV.n>0;
 async function loadReal(){if(!RL.on)return;const L=new THREE.TextureLoader(),q=(n,f,o={})=>L.loadAsync('tex/'+f).then(t=>{t.wrapS=t.wrapT=o.clamp?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping;t.flipY=!!o.flip;t.anisotropy=o.an||4;if(o.srgb)t.colorSpace=THREE.SRGBColorSpace;RL.T[n]=t});

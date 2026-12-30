@@ -5,7 +5,7 @@
 //   4 bloom  bright and lit things spill light, over six sizes
 //   5 film curve and colour grading that follows the time of day and the weather
 const FX={on:LV.n>1,tier:matchMedia('(pointer:coarse)').matches?1:2,n:0,u:{rt:{value:null},rm:{value:new THREE.Matrix4()},on:{value:0},orm:{value:null}},lp:new Float32Array(32),lc:{x:1,y:.74,z:.42,w:0},em:{x:1}};
-try{const q=+localStorage.getItem('vellore-fx');if(q>=0&&q<3&&localStorage.getItem('vellore-fx')!=null)FX.tier=Math.min(FX.tier,q)}catch(e){}
+try{const q=+localStorage.getItem('vellore-ease');if(q>=0&&q<3&&localStorage.getItem('vellore-ease')!=null)FX.tier=Math.min(FX.tier,q)}catch(e){}
 if(FX.on){FX.lam=true;const L=THREE.ShaderLib.lambert;L.uniforms.uLp={value:FX.lp};L.uniforms.uLc={value:FX.lc};
   L.fragmentShader='uniform vec4 uLp[8];uniform vec4 uLc;float gRf=.85,gMt=0.,gAo=1.,gF0=0.;\n'+L.fragmentShader
    .replace('#include <lights_lambert_pars_fragment>',THREE.ShaderChunk.lights_lambert_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',`reflectedLight.directDiffuse+=irradiance*BRDF_Lambert(material.diffuseColor)*(1.-gMt);
@@ -89,4 +89,4 @@ function draw(){if(!FX.on)return rn.render(scene,cam);if(!FX.m){fxInit();if(!FX.
   let c=FX.D[n-1];for(let i=n-2;i>=0;i--){const u=M_.up.uniforms;u.t.value=c.texture;u.b.value=FX.D[i].texture;ts(M_.up,c);u.k.value=.92;fxQuad(M_.up,FX.U[i]);c=FX.U[i]}
   o.t.value=FX.A.texture;o.b.value=c.texture;fxQuad(M_.out,null);rn.shadowMap.autoUpdate=au;rn.setRenderTarget(null)}
 // drop one step of finish when a device cannot keep up; true if there was a step to drop
-function fxEase(){if(!FX.on||!FX.tier)return false;FX.tier--;try{localStorage.setItem('vellore-fx',FX.tier)}catch(e){}if(typeof SC_!='undefined')SC_.fit();return true}
+function fxEase(){if(!FX.on||!FX.tier)return false;FX.tier--;try{localStorage.setItem('vellore-ease',FX.tier)}catch(e){}if(typeof SC_!='undefined')SC_.fit();return true}

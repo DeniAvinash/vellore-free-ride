@@ -1,7 +1,7 @@
 // Game: rides, traffic, fares, camera, controls, sky, sound.
 const $=i=>document.getElementById(i), MAPSIZE=2819144;
 const rn=new THREE.WebGLRenderer({canvas:$('c'),antialias:!FX.on,powerPreference:'high-performance'});
-let PR=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?RL.on?1.75:2:1.75),PRX=PR;if(LV.weak)PR=PRX=1;rn.setPixelRatio(PR);rn.shadowMap.enabled=!LV.weak;rn.shadowMap.type=THREE.PCFShadowMap;
+let PR=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?FX.on?1.5:RL.on?1.75:2:1.75),PRX=PR;if(LV.weak)PR=PRX=1;rn.setPixelRatio(PR);rn.shadowMap.enabled=!LV.weak;rn.shadowMap.type=THREE.PCFShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.4,6500);scene.fog=new THREE.Fog(0xffffff,140,1150);
 const size=()=>{rn.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?70:58;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
 
@@ -207,7 +207,7 @@ $('brad').onclick=()=>{audio();tune((radio+1)%3);$('brad').textContent=['Radio',
 let last=0,fps=[],acc={m:0,t:0};
 let slips=0;
 function frame(now){requestAnimationFrame(frame);if(document.hidden)return;let dt=clamp((now-last)/1000,0,.25);last=now;if(paused&&started){fps=[];return engine()}try{tick(dt)}catch(e){if(slips++<3)setTimeout(()=>{throw e})}draw();
-  fps.push(now);if(fps.length>70||fps.length>5&&now-fps[0]>3500){const f=(fps.length-1)*1000/(now-fps[0]);fps=[];if(f<30&&fxEase());else if(f<24&&PR>1){PRX=PR=Math.max(1,PR-(f<14?1:.25));frame.ok=0;rn.setPixelRatio(PR);size()}else if(f<18&&RL.on&&!frame.hint&&!rn.shadowMap.enabled){frame.hint=1;if(!GM&&started)sheet('Running slowly?',[{t:'Switch to Low graphics',d:'Smoother on this device. Your cash is kept, the ride starts again',f:()=>{setGfx('low');location.reload()}},{t:'Keep High graphics',d:'You can change this on the home screen',f:()=>setGfx('high')}])}else if(f<20&&rn.shadowMap.enabled){rn.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}
+  fps.push(now);if(fps.length>70||fps.length>5&&now-fps[0]>3500){const f=(fps.length-1)*1000/(now-fps[0]);fps=[];frame.sl=f<30?(frame.sl||0)+1:0;if(f<30&&FX.on&&FX.tier){if(frame.sl>1||f<16){frame.sl=0;fxEase()}}else if(f<24&&PR>1){PRX=PR=Math.max(1,PR-(f<14?1:.25));frame.ok=0;rn.setPixelRatio(PR);size()}else if(RL.on&&!frame.hint&&(FX.on?f<22:f<18&&!rn.shadowMap.enabled)){const dn=LV.under=='low'?'Low':'High';frame.hint=1;if(!GM&&started)sheet('Running slowly?',[{t:'Switch to '+dn+' graphics',d:'Smoother on this device. Your cash is kept, the ride starts again',f:()=>{setGfx(LV.under);location.reload()}},{t:'Keep '+LV.name+' graphics',d:'You can change this on the home screen',f(){}}])}else if(f<20&&rn.shadowMap.enabled){rn.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}
 function tick(dt){const n=Math.max(1,Math.ceil(dt/.05-.01));for(let i=0;i<n;i++)sim(dt/n);show(dt)}
 function sim(dt){T+=dt;tod=(tod+dt/45)%24;
   if(started){if(GM)gameStep(dt);else{P.foot?walk(dt):drive(dt);jobs(dt);fuelStep(dt)}}festStep(dt);hillFlag();
@@ -225,7 +225,7 @@ $('go').onclick=go;$('gfx').textContent='Graphics: '+LV.name;$('gfx').onclick=()
 const setGfx=v=>LV.set(v);
 // time a few real frames before play starts, and settle on a picture this device can keep up with
 async function suit(){const gl=rn.getContext(),px=new Uint8Array(4),one=async()=>{await new Promise(r=>setTimeout(r));const t=performance.now();tick(.016);draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t};
-  const med=async()=>{await one();const q=await one();if(q<35)return q;const a=[q,await one(),await one()].sort((a,b)=>a-b);return a[1]};let ms=await med();window.SPEED={ms:Math.round(ms)};while(ms>38&&fxEase())ms=await med();if(ms<45)return;
+  const med=async()=>{await one();const q=await one();if(q<35)return q;const a=[q,await one(),await one()].sort((a,b)=>a-b);return a[1]};let ms=await med();window.SPEED={ms:Math.round(ms)};while(ms>38&&fxEase())ms=await med();if(ms<45)return;if(FX.on&&LV.drop()){$('go').textContent='Tuning for this device';await new Promise(()=>{})}
   if(PR>1){PRX=PR=1;rn.setPixelRatio(1);size();ms=await med()}if(ms>45){rn.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});ms=await med()}window.SPEED.eased=Math.round(ms);
   if(ms>70&&!RL.on){PRX=PR=.75;rn.setPixelRatio(.75);size()}}
 // if the device drops the 3D picture, say so instead of leaving a frozen screen
