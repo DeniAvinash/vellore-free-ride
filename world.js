@@ -37,7 +37,16 @@ class Geo{
       if(pr){const u=uvLen?[0,pr.d/uvLen,1,pr.d/uvLen,1,d/uvLen,0,d/uvLen]:[pr.l[0]/24,pr.l[2]/24,pr.r[0]/24,pr.r[2]/24,r[0]/24,r[2]/24,l[0]/24,l[2]/24];this.quad(pr.l,pr.r,r,l,k,u)}pr={l,r,d}}}
   poly(P,H,k,y=0,s=24){const v=P.map(p=>new THREE.Vector2(p[0],p[1])),h=(H||[]).map(a=>a.map(p=>new THREE.Vector2(p[0],p[1])));let f;try{f=THREE.ShapeUtils.triangulateShape(v,h)}catch(e){return}
     const A=v.concat(...h);for(const t of f){let[a,b,c]=t.map(i=>[A[i].x,y,A[i].y]);const cr=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);if(cr<0)[b,c]=[c,b];this.tri(a,b,c,k,s?[a[0]/s,a[2]/s,b[0]/s,b[2]/s,c[0]/s,c[2]/s]:null)}}
-  make(){const g=new THREE.BufferGeometry(),f=(n,a,s)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,s));f('position',this.p,3);f('normal',this.n,3);f('uv',this.u,2);f('color',this.c,3);return g}
+  // Packed small: corners shared by neighbouring triangles are kept once, and normals, colours and picture positions use short numbers.
+  // raw keeps one corner per triangle point, for callers that add their own data in the same order
+  make(raw){const g=new THREE.BufferGeometry(),{p,n,u,c,L}=this,N=p.length/3,id=new Uint32Array(N),keep=new Uint32Array(N);let m=0,big=1,um=0,uM=1;
+    for(let i=0;i<N;i++){const a=i*3,b=i*2;let h=-1;if(!raw)for(let j=m-1,e=Math.max(0,m-10);j>=e;j--){const k=keep[j],q=k*3,r=k*2;if(p[a]===p[q]&&p[a+1]===p[q+1]&&p[a+2]===p[q+2]&&u[b]===u[r]&&u[b+1]===u[r+1]&&c[a]===c[q]&&c[a+1]===c[q+1]&&c[a+2]===c[q+2]&&Math.abs(n[a]-n[q])+Math.abs(n[a+1]-n[q+1])+Math.abs(n[a+2]-n[q+2])<.004&&(!L||!L.length||L[b]===L[r]&&L[b+1]===L[r+1])){h=j;break}}
+      if(h<0){h=m;keep[m++]=i;for(let k=0;k<3;k++)if(c[a+k]>big)big=c[a+k];for(let k=0;k<2;k++){const v=u[b+k];if(v<um)um=v;if(v>uM)uM=v}}id[i]=h}
+    const P=new Float32Array(m*3),Q=new Int8Array(m*4),C=big>1.0001?new Float32Array(m*3):new Uint16Array(m*4),U=um<0||uM>1?new Float32Array(m*2):new Uint16Array(m*2),fl=C instanceof Float32Array,uf=U instanceof Float32Array;
+    for(let j=0;j<m;j++){const i=keep[j],a=i*3,b=i*2;for(let k=0;k<3;k++){P[j*3+k]=p[a+k];Q[j*4+k]=Math.round(n[a+k]*127);if(fl)C[j*3+k]=c[a+k];else C[j*4+k]=Math.round(Math.max(0,c[a+k])*65535)}for(let k=0;k<2;k++)U[j*2+k]=uf?u[b+k]:Math.round(u[b+k]*65535)}
+    const il=(A,s)=>new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(A,4),s,0,true);
+    g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',il(Q,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2,!uf));g.setAttribute('color',fl?new THREE.BufferAttribute(C,3):il(C,3));
+    if(!raw)g.setIndex(new THREE.BufferAttribute(m<65536?new Uint16Array(id):id,1));if(L&&L.length){const l=new Float32Array(m*2);for(let j=0;j<m;j++){l[j*2]=L[keep[j]*2];l[j*2+1]=L[keep[j]*2+1]}g.limb=l}return g}
 }
 const area=P=>{let a=0;for(let i=0,j=P.length-1;i<P.length;j=i++)a+=P[j][0]*P[i][1]-P[i][0]*P[j][1];return a/2};
 const inPoly=(P,x,z)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!=(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])r=!r}return r};

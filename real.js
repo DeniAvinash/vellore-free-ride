@@ -2,17 +2,27 @@
 // Tree shapes were grown with EZ-Tree by Daniel Greenheck (MIT); the surfaces were made for this game.
 const TREES=[{"b":[0,4644],"l":[65016,4692]},{"b":[130704,5436],"l":[206808,4764]},{"b":[273504,1296],"l":[291648,1176]},{"b":[308112,540],"l":[315672,1224]},{"b":[332808,540],"l":[340368,1224]}];
 const RL={on:true,T:{},u:{sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color()},st:{value:new THREE.Color()},sh:{value:new THREE.Color()},lm:{value:0}},buf:null};
-// Three levels: low, high and ultra. Every device begins on ultra and is eased down only if it struggles. If the last run was cut off by the browser, begin one level lower, so the
+// Three levels: low, high and ultra. Computers begin on ultra, phones and tablets on high. If the last run was cut off by the browser, begin one level lower, so the
 // page can never fall into a loop of loading and dying.
-const LV=(()=>{const L=['low','high','ultra'],g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},p=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}},mem=/^vg:(\w+)/.exec(window.name||'');
-  const pick=g('vellore-lv')||mem?.[1]||null;let n=L.indexOf(pick);if(n<0)n=2;if(/low/.test(location.hash))n=0;
-  const q={pick:L.includes(pick)?pick:null,weak:false,set(v){p('vellore-lv',v);p('vellore-ease');p('vellore-gfx');p('vellore-run');try{window.name='vg:'+v}catch(e){}}};
+const SMALL=matchMedia('(pointer:coarse)').matches;
+const LV=(()=>{const L=['low','high','ultra'],g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},p=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}},mem=/^vl:(\w+)/.exec(window.name||'');
+  const pick=g('vellore-level')||mem?.[1]||null;let n=L.indexOf(pick);if(n<0)n=SMALL?1:2;if(/low/.test(location.hash))n=0;
+  const q={pick:L.includes(pick)?pick:null,weak:false,set(v){p('vellore-level',v);p('vellore-ease');p('vellore-gfx');p('vellore-run');try{window.name='vl:'+v}catch(e){}}};
   if(g('vellore-run')){if(n)q.set(L[--n]);else q.weak=true;q.fell=true}q.n=n;q.name=['Low','High','Ultra'][n];q.next=L[(n+1)%3];q.under=L[Math.max(0,n-1)];q.id=L[n];
   // one quiet restart at a lower level is allowed, but never from a page that is itself a restart
   q.drop=()=>{let t='';try{t=performance.getEntriesByType('navigation')[0].type}catch(e){}if(!n||q.pick||t=='reload')return false;q.set(q.under);location.reload();return true};
   const mark=()=>document.hidden?p('vellore-run'):p('vellore-run','1');mark();document.addEventListener('visibilitychange',mark);addEventListener('pagehide',()=>p('vellore-run'));addEventListener('pageshow',mark);return q})();
 RL.on=LV.n>0;
-async function loadReal(){if(!RL.on)return;const L=new THREE.TextureLoader(),q=(n,f,o={})=>L.loadAsync('tex/'+f).then(t=>{t.wrapS=t.wrapT=o.clamp?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping;t.flipY=!!o.flip;t.anisotropy=o.an||4;if(o.srgb)t.colorSpace=THREE.SRGBColorSpace;RL.T[n]=t});
+function halve(i){const c=document.createElement('canvas');c.width=Math.max(1,i.width>>1);c.height=Math.max(1,i.height>>1);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);return c}
+// Once the city is built: smaller sign pictures on phones, and the page lets go of each shape and picture as soon as the graphics chip has it
+function lean(){const pics=new Map(),gone=function(){this.array=null},seen=new Set();
+  const pic=t=>{if(!t?.isCanvasTexture||seen.has(t))return;seen.add(t);const c=t.image;if(!c?.getContext||t.version>1)return;if(SMALL&&Math.max(c.width,c.height)>=1024&&c.width*c.height<4e6){let h=pics.get(c);if(!h){h=halve(c);pics.set(c,h)}t.image=h;t.wasBig=c}
+    t.onUpdate=()=>{t.onUpdate=null;const i=t.image;queueMicrotask(()=>{t.image={width:i.width,height:i.height}})}};
+  scene.traverse(o=>{for(const m of[].concat(o.material||[])){for(const k in m)if(m[k]?.isTexture)pic(m[k])}
+    if(o.isMesh&&!o.isInstancedMesh&&o.parent==scene)letGo(o.geometry,gone)});
+  for(const c of pics.keys())c.width=c.height=0;for(const t of seen)delete t.wasBig}
+function letGo(g,f=function(){this.array=null}){if(!g?.attributes.normal?.isInterleavedBufferAttribute||g.let)return;g.let=1;g.boundingSphere||g.computeBoundingSphere();for(const k in g.attributes){const a=g.attributes[k];(a.isInterleavedBufferAttribute?a.data:a).onUpload(f)}g.index?.onUpload(f)}
+async function loadReal(){if(!RL.on)return;const L=new THREE.TextureLoader(),q=(n,f,o={})=>L.loadAsync('tex/'+f).then(t=>{t.wrapS=t.wrapT=o.clamp?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping;t.flipY=!!o.flip;if(SMALL&&t.image.width>1024)t.image=halve(t.image);t.anisotropy=SMALL?2:o.an||4;if(o.srgb)t.colorSpace=THREE.SRGBColorSpace;RL.T[n]=t});
   try{await Promise.all([q('road','road.jpg',{an:8}),q('dirt','dirt.jpg',{an:8}),q('grass','grass.jpg',{an:8}),q('pave','pave.jpg',{an:8}),q('plas','plaster.jpg'),q('stone','stone.jpg'),q('wc','wall_c.jpg',{flip:1,srgb:1,an:8}),q('wm','wall_m.jpg',{flip:1}),q('wn','wall_n.jpg',{flip:1}),q('leaf','leaf.webp',{flip:1,srgb:1,clamp:1}),q('bark','bark.jpg',{flip:1,srgb:1}),q('far','trees.webp',{flip:1,srgb:1,clamp:1}),fetch('tex/trees.json').then(r=>r.ok?r.json():Promise.reject(r.status)).then(t=>{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);RL.buf=b.buffer})])}catch(e){console.warn('High graphics files did not load',e);RL.on=false}}
 // what each kind of surface does with its texture. Runs just before the weather, so rain and snow lie on top
 const SURF={
@@ -82,7 +92,7 @@ if(RL.on){const L=THREE.ShaderLib.lambert;L.uniforms.uSd2=RL.u.sd;L.uniforms.uSc
   L.fragmentShader='uniform vec3 uSd2,uSc2;\n'+L.fragmentShader.replace('#include <fog_fragment>',`#ifdef USE_FOG
    {float ff=smoothstep(fogNear*.25,fogFar,vFogDepth);ff=1.-(1.-ff)*exp(-vFogDepth*.0009);vec3 vd=normalize(vWx-cameraPosition);float g=pow(max(dot(vd,uSd2),0.),5.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+uSc2*g,clamp(ff,0.,1.));}
    #endif`)}
-function realMaterials(){if(!RL.on)return;rn.toneMapping=THREE.ACESFilmicToneMapping;rn.toneMappingExposure=1.12;rn.shadowMap.type=THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=1.6;
+function realMaterials(){if(!RL.on)return;rn.toneMapping=THREE.ACESFilmicToneMapping;rn.toneMappingExposure=1.12;rn.shadowMap.type=THREE.PCFSoftShadowMap;if(SMALL)sun.shadow.mapSize.set(1024,1024);else sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=1.6;
   M.ground=surf(M.flat,'ground');M.road=surf(M.flat,'road');M.pave=surf(M.flat,'pave');M.water=surf(M.water,'lake');M.wall=surf(M.wall,'wall');M.stone=surf(M.stone,'stone');M.conc=surf(M.plain,'conc');M.plain=surf(M.plain,'paint');M.inst=surf(M.inst,'paint');M.line.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#ifndef WX_LAKE','diffuseColor.rgb*=.92+.12*wxn(vWx.xz*1.3);\n#define WX_ROAD 1.\n#ifndef WX_LAKE')};initTrees()}
 // sky() hands over the light each frame
 function realSky(u,d){if(!RL.on)return;RL.u.sd.value.copy(d);const k=1-night;RL.u.sc.value.copy(u.s.value).multiplyScalar(sun.intensity*.3*k);RL.u.st.value.copy(u.t.value);RL.u.sh.value.copy(u.h.value);RL.u.lm.value=.12+1.9*Math.max(night,WX.dim);const h=RL.hz.value,g=Math.min(1,sun.intensity/3)*k;h.r=.30*g;h.g=.17*g;h.b=.04*g;hemi.intensity*=.86;sun.intensity*=1.22}

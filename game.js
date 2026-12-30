@@ -1,7 +1,7 @@
 // Game: rides, traffic, fares, camera, controls, sky, sound.
 const $=i=>document.getElementById(i), MAPSIZE=2819144;
 const rn=new THREE.WebGLRenderer({canvas:$('c'),antialias:!FX.on,powerPreference:'high-performance'});
-let PR=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?FX.on?1.5:RL.on?1.75:2:1.75),PRX=PR;if(LV.weak)PR=PRX=1;rn.setPixelRatio(PR);rn.shadowMap.enabled=!LV.weak;rn.shadowMap.type=THREE.PCFShadowMap;
+let PR=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.5:1.75),PRX=PR;if(LV.weak)PR=PRX=1;rn.setPixelRatio(PR);rn.shadowMap.enabled=!LV.weak;rn.shadowMap.type=THREE.PCFShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.4,6500);scene.fog=new THREE.Fog(0xffffff,140,1150);
 const size=()=>{rn.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?70:58;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
 
@@ -153,7 +153,7 @@ function camera(dt,snap){const s=SP[P.foot?'foot':P.type],y=P.y;let[dist,hgt]=s.
 const VR=4;let queue=[];
 function chunks(max){const ci=Math.floor(P.x/CS),cj=Math.floor(P.z/CS);if(chunks.k!=ci+','+cj){chunks.k=ci+','+cj;queue=[];for(let i=-VR;i<=VR;i++)for(let j=-VR;j<=VR;j++){const k=key(ci+i+2000,cj+j+2000);if(i*i+j*j<=VR*VR+2&&!W.chunks.has(k))queue.push([i*i+j*j,ci+i,cj+j,k])}queue.sort((a,b)=>a[0]-b[0]);
     for(const[k,c]of W.chunks)if(Math.hypot(c.x-P.x,c.z-P.z)>(VR+2.2)*CS){if(c.g){scene.remove(c.g);c.g.traverse(o=>o.geometry&&o.geometry.dispose())}W.chunks.delete(k)}}
-  while(max-->0&&queue.length){const[,i,j,k]=queue.shift(),c=buildChunk(i,j);W.chunks.set(k,c);if(c.g)scene.add(c.g)}}
+  while(max-->0&&queue.length){const[,i,j,k]=queue.shift(),c=buildChunk(i,j);W.chunks.set(k,c);if(c.g){scene.add(c.g);c.g.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)letGo(o.geometry)})}}}
 
 // ---- maps
 let base=null;const MP=.25;
@@ -242,7 +242,7 @@ async function boot(st){try{const pics=Promise.all([loadReal(),loadOrm().catch(e
     // water tractors waiting at the roadside
     for(const q of['Palar Bridge','Sathuvachari','Town Station','CMC Hospital']){const p=PLACES.find(p=>p.en==q);if(p?.rx==null)continue;for(let t=0;t<30;t++){const a=t*2.4,n=nearRoad(p.rx+Math.cos(a)*(45+t*4),p.rz+Math.sin(a)*(45+t*4),e=>e.ok&&!e.H&&e.w>=5&&e.len>20);if(!n)continue;const o=n.e.w/2+1.7,x=n.x+Math.cos(n.h)*o,z=n.z-Math.sin(n.h)*o,at=k=>[x+Math.sin(n.h)*k,z+Math.cos(n.h)*k];if([-3.6,-1.8,0,1.8,3.4].some(k=>occupied(...at(k))||offRoadBy(...at(k))<1)||rides.some(r=>Math.hypot(r.x-x,r.z-z)<8))continue;const v=ride('tractor');Object.assign(v,{x,z,h:n.h,y:HH(x,z)});place(v);rides.push(v);break}}
     {const a=parkExtras.own;if(a){const v=ride('amb');Object.assign(v,a);v.y=0;place(v);rides.push(v)}}
-    xmasPlan();if(st?.x!=null)goTo(st.x,st.z);else goTo(-2362,2470);if(st?.h!=null)P.h=me.h=st.h;initTodo();festBoot();
+    xmasPlan();if(st?.x!=null)goTo(st.x,st.z);else goTo(-2362,2470);if(st?.h!=null)P.h=me.h=st.h;initTodo();festBoot();lean();
     $('go').textContent='Almost ready';await new Promise(r=>setTimeout(r,30));if(!st?.on)await suit().catch(()=>{});last=performance.now();requestAnimationFrame(frame);$('go').textContent='Start riding';$('go').disabled=false;if(st?.on)go();
   }catch(e){console.error(e);window.onLoadFail?.(e);$('go').textContent='Could not load';$('intro').textContent='The game could not start: '+e.message+'. Reload the page to try again.'}}
 boot();
