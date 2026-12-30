@@ -72,12 +72,12 @@ function cow(g,c,b,lie){if(RL.on)return cowReal(g,c,b,lie);const h='#4a4038',y=l
 function goat(g,c,b){if(RL.on)return goatReal(g,c,b);g.box(0,.42,0,.28,.34,.72,c,{tx:.8,tz:.95});g.box(0,.4,0,.24,.07,.5,b);g.box(0,.62,.34,.16,.32,.18,c,{oz:.08});g.box(0,.88,.47,.16,.18,.2,c);g.box(0,.86,.61,.11,.12,.14,b);g.box(0,.72,.6,.05,.15,.05,b,{tx:1.4});for(const s of[-1,1]){g.box(s*.12,.84,.44,.05,.17,.09,b);g.box(s*.05,1.04,.42,.04,.2,.05,'#5d5246',{oz:-.1,tx:.5});g.box(s*.082,.96,.53,.02,.035,.035,'#17120f');for(const z of[-.27,.26])g.box(s*.1,0,z,.07,.46,.08,c)}g.box(0,.72,-.37,.06,.16,.05,b,{oz:-.05})}
 const COW=[['#efe6d6','#d8cbb6'],['#8a5230','#c99a6d'],['#2b2523','#e8e0d2'],['#b9a083','#e2d3ba']],GOAT=[['#6b4426','#2a1c14'],['#1f1b1a','#efe7da'],['#e4d8c4','#a9825a']];
 let herdN=0;function initAnimals(){const add=(k,im,n,o={})=>{for(let i=0;i<n;i++)dogs.push({k,im,i,x:0,z:-1e5,h:0,dead:1,ph:i,dodge:0,sp:k=='cow'?.45+Math.random()*.25:.7,...o,...(o.herd?{ho:i}:{})})};
-  COW.forEach(([c,b])=>{add('cow',pool(g=>cow(g,c,b),2,'cow'),2);add('cow',pool(g=>cow(g,c,b,1),1,'cow'),1,{lie:1})});
-  const G=[];GOAT.forEach(([c,b])=>{const im=pool(g=>goat(g,c,b),5,'goat');for(let i=0;i<5;i++)G.push([im,i])});G.sort((a,b)=>a[1]-b[1]);G.forEach(([im,i],n)=>{const lead=n%5==0?null:G[n-n%5].o,o={k:'goat',im,i,x:0,z:-1e5,h:0,dead:1,ph:n,dodge:0,sp:.68,lead,ho:n%5};G[n].o=o;dogs.push(o)});
+  COW.slice(0,2).forEach(([c,b],q)=>q<1?add('cow',pool(g=>cow(g,c,b),1,'cow'),1):add('cow',pool(g=>cow(g,c,b,1),1,'cow'),1,{lie:1}));
+  const G=[];GOAT.forEach(([c,b])=>{const im=pool(g=>goat(g,c,b),1,'goat');G.push([im,0])});G.sort((a,b)=>a[1]-b[1]);G.forEach(([im,i],n)=>{const lead=n%5==0?null:G[n-n%5].o,o={k:'goat',im,i,x:0,z:-1e5,h:0,dead:1,ph:n,dodge:0,sp:.68,lead,ho:n%5};G[n].o=o;dogs.push(o)});
   // resting herds: cattle on the river sand by the bridges, goats on open ground
   const cl=COW.flatMap(([c,b])=>[['x',1,g=>cow(g,c,b),'cow'],['x',1,g=>cow(g,c,b,1),'cow']]),gl=GOAT.map(([c,b])=>['x',1,g=>goat(g,c,b),'goat']),base=LOOK.length;LOOK.push(...cl,...gl);const ci=cl.map((_,i)=>base+i),gi=gl.map((_,i)=>base+cl.length+i);
   const herd=(x0,z0,R,n,looks,gap,test)=>{const L=[];for(let t=0;t<3000&&L.length<n;t++){const x=x0+(Math.random()-.5)*2*R,z=z0+(Math.random()-.5)*2*R;if(test(x,z)&&!L.some(p=>Math.hypot(p[0]-x,p[1]-z)<gap))L.push([x,z,Math.random()*TAU])}if(L.length)make(x0,z0,R+10,looks,[L])};
   const dry=(x,z)=>{const r=riverAt(x,z);return r&&Math.abs(r.v)<.97&&r.f<-.02&&offRoadBy(x,z)>3.5},open=(x,z)=>offRoadBy(x,z)>1.6&&!occupied(x,z)&&HH(x,z)<30&&!inRiver(x,z);
-  for(const p of[[-1560,640],[-1900,560],[1560,-1080],[1700,-900]])herd(p[0],p[1],75,7,ci,3.4,dry);
-  for(const p of[[-2600,-1480],[2500,1350],[-3300,-700],[1250,1500],[2300,-1700]])herd(p[0],p[1],26,8,gi,1.3,open);
-  herd(-2650,3080,30,5,ci,3.2,open);herd(1300,1050,40,4,ci,3.2,open)}
+  for(const p of[[-1900,560],[1700,-900]])herd(p[0],p[1],75,4,ci,3.4,dry);
+  for(const p of[[-3300,-700],[2300,-1700]])herd(p[0],p[1],26,5,gi,1.3,open);
+  }

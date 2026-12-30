@@ -1,12 +1,17 @@
 // The real city: traffic signals, zebra crossings, bus stops, street names, real shop names and more landmarks,
 // all placed from the map export (citydata.js).
-const CITY={sig:[],stops:[],cross:[],boats:[],walk:[]};
+const CITY={sig:[],stops:[],cross:[],lens:[],boats:[],walk:[]};
 const ptsOf=s=>s.split(';').map(p=>p.split(',').map(Number)),bearing=(x,z)=>Math.atan2(x,z);
 // ---- signals. A junction has two phases; arms are sorted by the way they run
 function planSignals(){const L=ptsOf(SIGS),G=[];for(const p of L){const g=G.find(g=>g.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<56));g?g.push(p):G.push([p])}
+  const base=G.length; // more signals at busy crossroads: where a main road meets another through road, spread out so there is one every few streets
+  const N=new Map();for(const e of W.edges)if(e.c<=2&&!e.el)for(const[k,p]of[[e.a,e.L[0]],[e.b,e.L.at(-1)]]){let n=N.get(k);if(!n)N.set(k,n={x:p[0],z:p[1],E:[]});n.E.push(e)}
+  const bad=(x,z)=>inVIT(x,z)||inCMC(x,z)||inRiver(x,z)||HH(x,z)>.5||inPit(x,z,45)||(DK.list||[]).some(o=>segGap(o,x,z)<45)||W.rail.some(l=>l.some((q,i)=>i&&segGap({a:l[i-1],b:q},x,z)<45)),C_=[];
+  for(const n of N.values()){const s=n.E.filter(e=>e.c==2),m=n.E.filter(e=>e.c<=1);if(n.E.length<3||!m.length||n.E.some(e=>e.len<3&&e.c<0))continue;const reach=n.E.filter(e=>e.len>22).length;if(m.length<3&&!(m.length&&s.length)||bad(n.x,n.z))continue;C_.push({...n,v:n.E.length*2+m.length+Math.min(3,s.reduce((a,e)=>a+e.w,0)/5)+reach*.6-Math.hypot(n.x+900,n.z)/2600})}
+  C_.sort((a,b)=>b.v-a.v);let left=30;for(const n of C_){if(!left)break;if(G.some(g=>g.some(q=>Math.hypot(q[0]-n.x,q[1]-n.z)<430)))continue;G.push(C_.filter(q=>Math.hypot(q.x-n.x,q.z-n.z)<26).map(q=>[q.x,q.z]));left--}
   for(const g of G){const x=g.reduce((s,p)=>s+p[0],0)/g.length,z=g.reduce((s,p)=>s+p[1],0)/g.length,R=Math.max(12,Math.max(...g.map(p=>Math.hypot(p[0]-x,p[1]-z)))+5),arms=[],done=new Set();
     segsNear(x,z,R+30,s=>{if(s.e.el||s.e.c>2||done.has(s.e))return;done.add(s.e);const e=s.e;let pd=null;for(let t=0;t<=e.len+.9;t+=1){const p=along(e,Math.min(t,e.len)),d=Math.hypot(p.x-x,p.z-z);if(pd!=null&&(pd-R)*(d-R)<=0&&pd!=d){const inw=d<pd?1:-1;if(!(e.ow&&inw<0)){const fx=p.fx*inw,fz=p.fz*inw,h=bearing(fx,fz);if(HH(p.x,p.z)<1&&!arms.some(a=>Math.hypot(a.x-p.x,a.z-p.z)<4&&Math.abs(angd(a.h,h))<.5))arms.push({x:p.x,z:p.z,h,w:e.w,ow:e.ow,c:e.c})}}pd=d}});
-    if(arms.length<2)continue;arms.sort((a,b)=>a.c-b.c);const h0=arms[0].h;for(const a of arms)a.ax=Math.abs(Math.cos(angd(a.h,h0)))>.72?0:1;CITY.sig.push({x,z,R,h0,arms,o:CITY.sig.length*7,two:arms.some(a=>a.ax)})}}
+    if(arms.length<(G.indexOf(g)<base?2:3)||arms.length>8)continue;arms.sort((a,b)=>a.c-b.c);const h0=arms[0].h;for(const a of arms)a.ax=Math.abs(Math.cos(angd(a.h,h0)))>.72?0:1;CITY.sig.push({x,z,R,h0,arms,o:CITY.sig.length*7,two:arms.some(a=>a.ax)});for(const b of W.bins.values())if(b.p.length)b.p=b.p.filter(q=>Math.hypot(q[0]-x,q[1]-z)>R+13)}}
 // 0 red, 1 amber, 2 green
 const phase=(j,ax)=>{const c=34,t=(T+j.o)%c;if(!ax)return t<14?2:t<17?1:0;return t>=18&&t<30?2:t>=30&&t<33?1:0};
 // distance to a red stop line ahead, or null
@@ -14,7 +19,7 @@ function redAhead(x,z,h,len,y){if(y>2)return null;for(const j of CITY.sig){const
 function dressSignals(){const G=new Geo(),Z=new Geo(),K='#1d2022';CITY.mat=CITY.sig.map(()=>[0,1].map(()=>[0,1,2].map(()=>new THREE.MeshBasicMaterial({color:0x222222}))));
   CITY.sig.forEach((j,ji)=>{for(const a of j.arms){const rx=Math.cos(a.h),rz=-Math.sin(a.h),fx=Math.sin(a.h),fz=Math.cos(a.h),half=a.w/2;let q=half+.9;const px=a.x+rx*q,pz=a.z+rz*q; // the kerb on the left of the way in
       G.cyl(px,0,pz,.11,5.6,'#d9a11f',10,.09);for(let i=0;i<5;i++)G.cyl(px,i*1.1,pz,.115,.5,K,10,.11);G.box(px,3.2,pz,.42,1.32,.30,K,{r:a.h});G.box(px,3.14,pz,.62,1.46,.06,K,{r:a.h});const o=Math.min(3.2,half*.8);G.box(px-rx*o/2,5.45,pz-rz*o/2,o,.1,.1,'#d9a11f',{r:a.h});const mx=px-rx*o,mz=pz-rz*o;G.box(mx,4.75,mz,.42,1.32,.30,K,{r:a.h});G.box(mx,4.70,mz,.62,1.46,.06,K,{r:a.h});W.solid.push(rectAt(px,pz,a.h,.4,.4));
-      for(const[X,Y,Q]of[[px,3.2,pz],[mx,4.75,mz]])for(let i=0;i<3;i++){const m=new THREE.Mesh(CITY.disc??=new THREE.CircleGeometry(.15,14),CITY.mat[ji][a.ax][i]);m.position.set(X-fx*.17,Y+1.09-i*.42,Q-fz*.17);m.rotation.y=a.h+Math.PI;scene.add(m)}
+      for(const[X,Y,Q]of[[px,3.2,pz],[mx,4.75,mz]])for(let i=0;i<3;i++){const m=new THREE.Mesh(CITY.disc??=new THREE.CircleGeometry(.15,14),CITY.mat[ji][a.ax][i]);m.position.set(X-fx*.17,Y+1.09-i*.42,Q-fz*.17);m.rotation.y=a.h+Math.PI;scene.add(m);(CITY.lens[ji]??=[]).push(m)}
       // stop line and zebra just inside it
       const w=a.ow?a.w*.94:a.w*.47,c=a.ow?0:a.w*.24;Z.ribbon([[a.x+rx*(c-w/2),a.z+rz*(c-w/2)],[a.x+rx*(c+w/2),a.z+rz*(c+w/2)]],.4,[1,1,1]);zebra(Z,a.x+fx*2.6,a.z+fz*2.6,a.h,a.w)}});
   for(const c of CITY.cross)zebra(Z,c.x,c.z,c.h,c.w);const m=new THREE.Mesh(Z.make(),M.line);m.renderOrder=-39;m.matrixAutoUpdate=false;scene.add(m);putG(G)}
@@ -39,7 +44,7 @@ function fillStops(){const R=Math.random,T_=[0,1,2,3,4,5,6,7,...LOOK.keys()].fil
 function busCall(a,len){if(a.t!='bus'||a.lv==4)return;if(a.calm>T)return;for(const s of CITY.stops){const dx=s.rx-a.x,dz=s.rz-a.z;if(Math.abs(dx)>16||Math.abs(dz)>16||Math.cos(angd(s.h,a.h))<.7)continue;const f=dx*Math.sin(a.h)+dz*Math.cos(a.h);if(f<1.5&&f>-3&&Math.abs(dx*Math.cos(a.h)-dz*Math.sin(a.h))<9){a.stop=5+Math.random()*3;a.calm=T+25;return}}}
 // you: jumping a red costs you, unless the siren is on
 let redWas=null;function redCheck(){if(P.foot||!started||P.y>2){redWas=null;return}const r=redAhead(P.x,P.z,P.h,0,P.y);if(redWas&&redWas.p==0&&redWas.gap<2.5&&(!r||r.a!=redWas.a)&&P.v>2.5&&!siren.on&&T>(redCheck.t||0)){const a=redWas.a,f=(P.x-a.x)*Math.sin(a.h)+(P.z-a.z)*Math.cos(a.h);if(f>0&&f<9&&Math.cos(angd(P.h,a.h))>.5){redCheck.t=T+12;const c=Math.min(50,cash);if(c)money(-c);try{whistle(P.x,P.z)}catch(e){}say('Signal jump!',c?'₹'+c+' fine. Wait for green next time':'Wait for green next time',2600)}}redWas=r}
-function cityStep(dt){CITY.sig.forEach((j,i)=>{if(Math.hypot(j.x-P.x,j.z-P.z)>320)return;for(const ax of[0,1]){const p=phase(j,ax);CITY.mat[i][ax].forEach((m,k)=>m.color.set(k==p?['#ff2a1f','#ffb21a','#2be06a'][k]:['#3a0d0b','#3a2a0a','#0b3318'][k]))}});for(const b of CITY.boats)boatStep(b,dt);M.stone.emissiveIntensity=night}
+function cityStep(dt){CITY.sig.forEach((j,i)=>{const far=Math.hypot(j.x-P.x,j.z-P.z)>320;const L=CITY.lens[i];if(L&&L.v!==!far){L.v=!far;for(const m of L)m.visible=!far}if(far)return;for(const ax of[0,1]){const p=phase(j,ax);CITY.mat[i][ax].forEach((m,k)=>m.color.set(k==p?['#ff2a1f','#ffb21a','#2be06a'][k]:['#3a0d0b','#3a2a0a','#0b3318'][k]))}});for(const b of CITY.boats)boatStep(b,dt);M.stone.emissiveIntensity=night}
 // ---- pedal boats on the fort moat
 function boatGeo(k){return mk(g=>boatShape(g,k,2))}
 function boatShape(g,k,n){const hull=(u,v)=>{const a=Math.PI*u,z=lerp(-1.25,1.35,v),w=.28*Math.sin(Math.min(1,v*1.15+.12)*2.7)**.7+.02;return[Math.cos(a)*w,.42-Math.sin(a)*.42*Math.min(1,(1.05-v)*3),z]};for(const s of[-1,1]){const n=g.p.length;g.sheet(hull,10,12,k,{gl:.8,ctr:[0,.4,0]});for(let i=n;i<g.p.length;i+=3)g.p[i]+=s*.62;g.box(s*.62,.40,0,.5,.04,2.3,'#f4f4ee')}g.box(0,.42,-.2,1.7,.08,1.5,'#e9e4d8');for(const s of[-1,1]){g.box(s*.38,.50,-.45,.55,.16,.5,k);g.box(s*.38,.62,-.72,.55,.55,.1,k)}for(const s of[-.8,.8])for(const z of[-.8,.7])g.box(s,.45,z,.04,1.35,.04,'#d9dcde');g.box(0,1.8,-.05,1.85,.07,1.85,k,{tx:.94,tz:.94});
