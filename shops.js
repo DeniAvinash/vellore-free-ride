@@ -29,7 +29,7 @@ function clearFront(o,min=8,max=42){const f=roadWall(o,min),t=f.l/2,n=nearRoad(.
 const plotNear=(s,Z,R)=>R.some(r=>plot(s,Z,[r]));
 function planShops(){for(const k of['grt','kum','baq'])if(REAL[k])clearFront(REAL[k]);
   for(const s of JWL)if(plotNear(s,s.hot&&s.lv<3?[[22,18],[18,15],[15,13]]:[[26,21],[22,18],[18,15],[15,13]],[2,20,45,90,160])){s.w=s.L-2.5;s.d=Math.min(13,s.D-5);s.v=s.D-s.d-.8;addBuilding(s,-s.w/2,s.w/2,s.v,s.v+s.d,s.lv,1);const o=W.named[W.named.length-1];o.mine=1;o.st=null}
-  for(const s of CIN)if(s.ok&&CINX[s.n]){const o=s.bld||W.named.find(o=>o.n==s.n&&o.P);if(!o)continue;s.sty=CINX[s.n];s.bld=o;o.mine=1;o.st=null}planCare()}
+  for(const s of CIN)if(s.ok&&CINX[s.n]){const o=s.bld||W.named.find(o=>o.n==s.n&&o.P);if(!o)continue;s.sty=CINX[s.n];s.bld=o;o.mine=1;o.st=null}planCare();planCivic()}
 const frontOf=(s,w,v)=>{const a=s.at(-w/2,v),b=s.at(w/2,v),f=wallOf(a,b);return f.ox*s.nx+f.oz*s.nz>0?wallOf(b,a):f};
 // a lettered board that fits its words to the width; first line large
 function nameB(f,t,o,y,w,h,L,bg,fg,ed){const cw=1024,ch=Math.max(64,Math.min(1024,Math.round(1024*h/w))),T_=tex(cv(cw,ch,g=>{g.fillStyle=bg;g.fillRect(0,0,cw,ch);if(ed){g.strokeStyle=ed;g.lineWidth=ch*.05;g.strokeRect(ch*.025,ch*.025,cw-ch*.05,ch-ch*.05)}g.textAlign='center';g.textBaseline='middle';const R=L.length>1?[.58,.42]:[1];let y0=ch*.05;L.forEach((l,i)=>{const H=ch*.9*(L.length>2?1/L.length:R[i]);let s=H*.78;g.font='800 '+s+'px '+FONT;const m=g.measureText(l).width;if(m>cw*.93){s*=cw*.93/m;g.font='800 '+s+'px '+FONT}g.fillStyle=fg;g.fillText(l,cw/2,y0+H*.54);y0+=H})})),m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:T_,emissiveMap:T_,emissive:0xffffff,emissiveIntensity:.22})),p=f.at(t,o);m.position.set(p[0],y+h/2,p[1]);m.rotation.y=Math.atan2(f.ox,f.oz);scene.add(m);return m}
@@ -98,7 +98,7 @@ function dressCinema(s){const q=s.sty,o=s.bld;if(!q||!o)return;const G=new Geo()
     const sw=Math.min(q.w=='left'?W_-tw-3:W_*.6,13),sx=q.w=='left'?tw/2+.6:0;B(sx,q.w=='mid'?1.5:.35,7.75,sw+.4,2.3,.2,q.t,.5);nameB(f,t+sx,q.w=='mid'?1.66:.5,7.88,sw,2.05,[name],q.b,'#fff3d0',q.t)}
   // the glass lobby under the posters, and the ticket window
   B(0,.08,.1,Math.min(W_*.5,12),1.35,.08,'#8fb0ba',.95,1);for(let i=0;i<=6;i++)B(-Math.min(W_*.25,6)+i*Math.min(W_*.5,12)/6,.14,.1,.08,1.35,.08,'#e9e6dc');putG(G);if(L.p.length){const m=new THREE.Mesh(L.make(),new THREE.MeshBasicMaterial({vertexColors:true}));scene.add(m)}}
-function dressShops(){careReady=1;for(const s of JWL)if(s.ok)dressShop(s);for(const s of CIN)if(s.ok&&s.sty)dressCinema(s);
+function dressShops(){careReady=1;parkShowrooms();for(const s of JWL)if(s.ok)dressShop(s);for(const s of CIN)if(s.ok&&s.sty)dressCinema(s);
   for(const s of CLO){const q=CLOX[s.n];if(!s.ok||!q||s.own||!s.d)continue;const G=new Geo(),f=frontOf(s,s.w,s.D-1-s.d),lv=s.big?4:s.L>24?3:2,H=4.3+lv*3.1;srnd(s.x|0);clad(G,f,s.w,4.3,H,q);crown(G,f,s.w,H,q);putG(G)}
   FOOD.forEach((s,i)=>{if(!s.ok||!s.d)return;const q=FOODX.find(r=>r[0].test(s.n))[1],G=new Geo(),f=frontOf(s,s.w,s.D-.8-s.d);srnd(i*7+3);clad(G,f,s.w,3.72,6.9,q);crown(G,f,s.w,6.95,q);putG(G)})}
 // ---- hospitals, clinics, pharmacies and grocery stores, from the names on the map. Built as you come near, hidden when far.
@@ -140,4 +140,4 @@ function dressCare(s){const o=s.o,k=s.k,[wl,c,tr]=CP[(s.i??o.n.length*5+(o.c[0]&
     if(sup)B(0,.1,gh+1.3,W_,Math.max(.4,H-gh-1.4),.12,a2,.3)}
   putG(G)}
 const careNow=(x,z,R=520,one)=>{if(!careReady)return;let b=null,d=R*R;for(const s of CARE){const q=(s.cx-x)**2+(s.cz-z)**2;if(s.g){const v=q<(R+(s.big?700:110))**2;if(v!=s.g.visible)s.g.visible=v}else if(q<d){if(one){d=q;b=s}else mkCare(s)}}if(b)mkCare(b)};
-function mkCare(s){const n=scene.children.length;dressCare(s);const g=new THREE.Group();for(const m of scene.children.slice(n)){g.add(m);m.matrixAutoUpdate=false;m.updateMatrix()}scene.add(g);s.g=g}
+function mkCare(s){const n=scene.children.length;(s.fn||dressCare)(s);const g=new THREE.Group();for(const m of scene.children.slice(n)){g.add(m);m.matrixAutoUpdate=false;m.updateMatrix()}scene.add(g);s.g=g}

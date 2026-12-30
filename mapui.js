@@ -28,7 +28,7 @@ const CAT_OF={'Jalakandeswarar Temple':'temple','CMC Hospital':'hospital','Old B
 let POI=[],catOn='all',zoomI=1;const ZW=[1100,1750,2800,4400],svg=c=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${CATS[c][2]}"/></svg>`;
 function initPOI(){const add=(n,c,x,z,o={})=>{if(Math.abs(x)>W.hx||Math.abs(z)>W.hz)return;const r=nearRoad(x,z,e=>e.ok&&!e.el);if(r)POI.push({n,c,x,z,rx:r.x,rz:r.z,...o})};
   for(const p of PLACES)if(p.rx!=null)POI.push({n:p.en,ta:p.ta,c:CAT_OF[p.en]||'sight',x:p.x,z:p.z,rx:p.rx,rz:p.rz,big:1});
-  const has=(n)=>POI.some(p=>p.big&&p.n==n);for(const[L,c]of[[CIN,'cinema'],[TEM,'temple'],[CHU,'church'],[MOS,'mosque'],[STAD,'sport'],[CRICK,'sport'],[MKT,'shop'],[CLO,'shop'],[JWL.filter(s=>!s.hot),'shop'],[JWL.filter(s=>s.hot),'food'],[FOOD,'food'],[WED,'hall'],[POL,'service'],[CRT,'service'],[BUNK,'fuel'],[COL,'college'],[SCHOOLS,'school']])for(const s of L)if(s.ok&&!has(s.n))add(s.n,c,s.cx,s.cz);
+  const has=(n)=>POI.some(p=>p.big&&p.n==n);for(const[L,c]of[[CIN,'cinema'],[TEM,'temple'],[CHU,'church'],[MOS,'mosque'],[STAD,'sport'],[CRICK,'sport'],[MKT,'shop'],[CLO,'shop'],[JWL.filter(s=>!s.hot),'shop'],[JWL.filter(s=>s.hot),'food'],[FOOD,'food'],[WED,'hall'],[DLR,'shop'],[POL,'service'],[CRT,'service'],[BUNK,'fuel'],[COL,'college'],[SCHOOLS,'school']])for(const s of L)if(s.ok&&!has(s.n))add(s.n,c,s.cx,s.cz);
   for(const l of MORE.split(/[;\n]/)){let[n,c,x,z]=l.split('|');const own=W.named.find(o=>o.n==n&&o.P);if(own)[x,z]=own.c;add(n,c,+x,+z);if(own)continue;
     // spots with no building of their own still get a floating name when you pass
     if(!W.named.some(o=>Math.hypot(o.c[0]-x,o.c[1]-z)<30))W.named.push({n,c:[+x,+z],lv:1})}
