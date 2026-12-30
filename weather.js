@@ -54,7 +54,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function wxStep(dt){const k=WX.k,e=1-Math.exp(-dt*1.1);for(let i=0;i<4;i++){wxMix[i]=lerp(wxMix[i],i==k?1:0,e);if(Math.abs(wxMix[i]-(i==k?1:0))<.002)wxMix[i]=i==k?1:0}
   const[,gl,rn_,sn]=wxMix;WX.g.value=gl+rn_+sn*.8;WX.tm.value=(WX.tm.value+dt)%3000;
   // the ground takes a little longer than the sky
-  const to=(v,t,up,dn)=>v<t?Math.min(t,v+dt/up):Math.max(t,v-dt/dn);WX.puddle=to(WX.puddle,k==2?1:0,5,14);WX.cover=to(WX.cover,k==3?1:0,9,7);WX.u.value.x=Math.max(WX.puddle,WX.cover>0&&k!=3?WX.cover*.8:0);WX.u.value.y=WX.cover;
+  const to=(v,t,up,dn)=>v<t?Math.min(t,v+dt/up):Math.max(t,v-dt/dn);WX.puddle=to(WX.puddle,k==2?1:0,5,14);WX.cover=to(WX.cover,k==3?1:0,9,7);WX.u.value.x=Math.max(WX.puddle,WX.cover>0&&k!=3?WX.cover*.8:0);WX.u.value.y=WX.cover;WX.u.value.w=WX.rain;
   WX.dim=gl*.12+rn_*.5+sn*.12;WX.grip=1-.45*WX.puddle-.62*WX.cover;WX.brake=1-.25*WX.puddle-.45*WX.cover;WX.grip=Math.max(.36,WX.grip);
   scene.fog.near=140-gl*50-rn_*110-sn*105;scene.fog.far=1150-gl*250-rn_*600-sn*560;
   // dry under a flyover

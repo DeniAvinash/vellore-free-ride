@@ -13,61 +13,65 @@ const SURF={
   vec2 g1=vWx.xz/3.,g2=mat2(.8,.6,-.6,.8)*vWx.xz/7.3;vec3 d=mix(texture2D(sDirt,g1).xyz,texture2D(sDirt,g2).xyz,.45);vec2 g3=mat2(.6,-.8,.8,.6)*vWx.xz/5.1;vec3 g=mix(texture2D(sGrass,vWx.xz/2.4).xyz,texture2D(sGrass,g3).xyz,.4);
   gm*=smoothstep(.25,.6,g.b+gm*.35);vec3 e=mix(d,g,gm);vec3 dry=mix(vec3(.30,.27,.10),vec3(.19,.235,.065),m2);
   diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(.62,.60,.58),vec3(.86,.87,.90),m1),mix(dry,mix(diffuseColor.rgb*vec3(.78,.60,.50),vec3(.27,.25,.085),smoothstep(.42,.75,m1*.7+m2*.3)*.62),gr),gm)*(.25+1.5*e.b);
-  vec3 N=normalize(vec3((e.x-.5)*1.5,1.,(e.y-.5)*1.5));normal=normalize((viewMatrix*vec4(N,0.)).xyz);`],
+  vec3 N=normalize(vec3((e.x-.5)*1.5,1.,(e.y-.5)*1.5));normal=normalize((viewMatrix*vec4(N,0.)).xyz);vec3 o_=mix(orm_(1,g1),orm_(2,vWx.xz/2.4),gm);gAo=o_.g;gRf=o_.r;gF0=.03;`],
  // tarmac: stones, patches, worn wheel tracks, dust along the edges
  road:['sRoad','sDirt',`
   vec2 g1=vWx.xz/4.;float m1=wxn(vWx.xz*.07),m2=wxn(vWx.xz*.55+4.),ax=abs(vS.x*2.-1.),df=smoothstep(130.,30.,vViewPosition.z);if(vColor.r>.125&&ax+(wxn(vWx.xz*1.15)-.5)*.17+(wxn(vWx.xz*.31+7.)-.5)*.09>.95)discard;vec3 a=texture2D(sRoad,g1).xyz,b=texture2D(sRoad,mat2(.8,.6,-.6,.8)*vWx.xz/9.7).xyz,e=mix(a,b,.3+.3*m1);float pv=step(vColor.r,.125);e=mix(e,texture2D(sRoad,g1,7.).xyz+(texture2D(sRoad,vWx.xz/1.7).xyz-texture2D(sRoad,vWx.xz/1.7,7.).xyz)*.35,pv*.88);
   float wh=exp(-pow((ax-.46)*6.5,2.)),dust=smoothstep(.72,1.02,ax+(m2-.5)*.34)*mix(1.,.16,pv);float patchy=smoothstep(.60,.615,wxn(floor(vWx.xz*vec2(.16,.11)+m2*.05)*3.7))*.0;
   vec3 k=vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.12,1.13,1.2)*(-.12+2.75*e.b)*mix(.84+.42*m1,.80+.12*m1,pv)*(1.-.12*wh);k=mix(k,vec3(.235,.175,.115)*(.4+1.2*texture2D(sDirt,vWx.xz/3.).b),dust*.6*step(.001,ax));diffuseColor.rgb=k;
   vec3 N=normalize(vec3((e.x-.5)*1.7,1.,(e.y-.5)*1.7));normal=normalize((viewMatrix*vec4(N,0.)).xyz);
-  vec3 V=normalize(cameraPosition-vWx),H=normalize(V+uSd);totalEmissiveRadiance+=uSc*pow(max(dot(N,H),0.),26.)*.045*df*(1.-dust);`],
+  vec3 o_=mix(orm_(0,g1),orm_(0,vWx.xz/9.7),.3);gAo=o_.g;gRf=mix(clamp(o_.r-.17*wh-.10*pv,.3,1.),.95,dust);gF0=.045;`],
  // brick footpaths
  pave:['sPave','sDirt',`
   float m1=wxn(vWx.xz*.09),m2=wxn(vWx.xz*.7);vec3 e=texture2D(sPave,vWx.xz/2.).xyz;float dust=smoothstep(.52,.86,m1*.7+m2*.3);vec3 k=mix(vec3(.30,.155,.105),vec3(.27,.235,.20),smoothstep(.35,.6,wxn(vWx.xz*.012)));
   k*=(.2+1.7*e.b);k=mix(k,vec3(.31,.235,.155)*(.4+1.2*texture2D(sDirt,vWx.xz/3.).b),dust*.75);diffuseColor.rgb=k;
-  vec3 N=normalize(vec3((e.x-.5)*1.3,1.,(e.y-.5)*1.3));normal=normalize((viewMatrix*vec4(N,0.)).xyz);`],
+  vec3 N=normalize(vec3((e.x-.5)*1.3,1.,(e.y-.5)*1.3));normal=normalize((viewMatrix*vec4(N,0.)).xyz);vec3 o_=orm_(3,vWx.xz/2.);gAo=o_.g;gRf=mix(o_.r,.95,dust);gF0=.04;`],
  // buildings: painted fronts with real windows, plastered sides, stained roofs, tiled slopes
  wall:['sPlas','sWc','sWm','sWn',`
-  vec3 N=wn_();float up=N.y,ver=step(abs(up),.5);vec2 tg=normalize(vec2(-N.z,N.x)+1e-5);float m1=wxn(vWx.xz*.23+vWx.y*.2);
+  vec3 N=wn_();float up=N.y,ver=step(abs(up),.5);gF0=.04;vec2 tg=normalize(vec2(-N.z,N.x)+1e-5);float m1=wxn(vWx.xz*.23+vWx.y*.2);
   bool fr=ver>.5&&(abs(dFdx(vS.x))+abs(dFdy(vS.x))+abs(dFdx(vS.y))+abs(dFdy(vS.y)))>1e-7;
-  if(ver>.5){vec2 q=vec2(dot(vWx.xz,tg),vWx.y);vec3 e=texture2D(sPlas,q/3.1).xyz;float gl=0.;
-   if(fr){vec4 c=texture2D(sWc,vS);vec3 k=texture2D(sWm,vS).xyz,n=texture2D(sWn,vS).xyz-.5;vec3 pt=pow(vColor,vec3(1.12));diffuseColor.rgb=mix(c.rgb,c.rgb*pt*1.12,k.r);N=normalize(N+vec3(tg.x,0.,tg.y)*n.x*2.2-vec3(0.,1.,0.)*n.y*2.2);gl=smoothstep(.5,.9,k.b);totalEmissiveRadiance=emissive*k.g*c.rgb*vec3(4.2,3.1,1.7);}
+  if(ver>.5){vec2 q=vec2(dot(vWx.xz,tg),vWx.y);vec3 e=texture2D(sPlas,q/3.1).xyz,o_=orm_(4,q/3.1);float gl=0.;gRf=o_.r;gAo=o_.g*mix(.55,1.,smoothstep(0.,.9,vWx.y));
+   if(fr){vec4 c=texture2D(sWc,vS);vec3 k=texture2D(sWm,vS).xyz,n=texture2D(sWn,vS).xyz-.5;vec3 pt=pow(vColor,vec3(1.12));diffuseColor.rgb=mix(c.rgb,c.rgb*pt*1.12,k.r);gl=smoothstep(.5,.9,k.b);n*=1.-.9*gl;N=normalize(N+vec3(tg.x,0.,tg.y)*n.x*2.2-vec3(0.,1.,0.)*n.y*2.2);totalEmissiveRadiance=emissive*k.g*c.rgb*vec3(4.2,3.1,1.7);}
    else{diffuseColor.rgb*=(.32+1.3*e.b);N=normalize(N+vec3(tg.x,0.,tg.y)*(e.x-.5)*.8-vec3(0.,1.,0.)*(e.y-.5)*.8);totalEmissiveRadiance*=0.;}
    float y=vWx.y;diffuseColor.rgb*=mix(vec3(.60,.53,.45),vec3(1.),smoothstep(-.1,1.1+m1*.9,y)*(1.-gl)+gl);diffuseColor.rgb*=.90+.2*wxn(q*.35);
-   if(gl>0.){vec3 V=normalize(vWx-cameraPosition),R=reflect(V,N);float f=.10+.75*pow(1.-max(dot(-V,N),0.),4.);vec3 sk=mix(uSh,uSt,clamp(R.y*1.6,0.,1.))*step(-.02,R.y)+uSh*.25*step(R.y,-.02);totalEmissiveRadiance+=gl*(sk*f*.9+uSc*pow(max(dot(R,uSd),0.),90.)*1.6);}
-  }else{vec3 e=texture2D(sPlas,vWx.xz/2.7).xyz;totalEmissiveRadiance*=0.;
-   if(up<.955){float t=dot(vWx.xz,tg)*3.1,r=vWx.y*4.6,w=abs(sin(t*3.1416)),st=fract(r);diffuseColor.rgb*=(.5+.62*w)*(.62+.45*st)*(.75+.5*wxh(floor(vec2(t,r))));N=normalize(N+vec3(tg.x,0.,tg.y)*cos(t*3.1416)*sign(sin(t*3.1416))*.45);}
+   if(gl>0.){vec3 V=normalize(vWx-cameraPosition),R=reflect(V,N);float f=.10+.75*pow(1.-max(dot(-V,N),0.),4.);vec3 sk=mix(uSh,uSt,clamp(R.y*1.6,0.,1.))*mix(.25,1.,smoothstep(-.22,.14,R.y));totalEmissiveRadiance+=gl*sk*f*.9;gRf=mix(gRf,.09,gl);gF0=mix(gF0,.08,gl);}
+  }else{vec3 e=texture2D(sPlas,vWx.xz/2.7).xyz,o_=orm_(4,vWx.xz/2.7);gRf=o_.r;gAo=o_.g;totalEmissiveRadiance*=0.;
+   if(up<.955){gRf=.58;float t=dot(vWx.xz,tg)*3.1,r=vWx.y*4.6,w=abs(sin(t*3.1416)),st=fract(r);diffuseColor.rgb*=(.5+.62*w)*(.62+.45*st)*(.75+.5*wxh(floor(vec2(t,r))));N=normalize(N+vec3(tg.x,0.,tg.y)*cos(t*3.1416)*sign(sin(t*3.1416))*.45);}
    else{float d=wxn(vWx.xz*.34);diffuseColor.rgb*=(.42+.95*e.b)*mix(vec3(.66,.63,.58),vec3(1.04,1.,.94),d);N=normalize(N+vec3(e.x-.5,0.,e.y-.5)*.7);}}
   normal=normalize((viewMatrix*vec4(N,0.)).xyz);`],
  stone:['sStone',`
   vec3 N=wn_();vec2 tg=normalize(vec2(-N.z,N.x)+1e-5);vec2 q=abs(N.y)>.5?vWx.xz:vec2(dot(vWx.xz,tg),vWx.y);vec3 e=texture2D(sStone,q/5.).xyz;float m1=wxn(q*.16),m2=wxn(q*vec2(1.3,.12));
-  diffuseColor.rgb=mix(vec3(.30,.255,.20),vec3(.40,.35,.285),m1)*(.12+1.75*e.b);diffuseColor.rgb*=mix(1.,.55+.45*m2,smoothstep(2.,8.5,vWx.y)*step(abs(N.y),.5));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.115,.045),smoothstep(.62,.8,m1*.6+wxn(q*.9)*.4)*.55*smoothstep(3.,.0,vWx.y));
+  vec3 o_=orm_(5,q/5.);gAo=o_.g;gRf=o_.r;gF0=.04;diffuseColor.rgb=mix(vec3(.30,.255,.20),vec3(.40,.35,.285),m1)*(.12+1.75*e.b);diffuseColor.rgb*=mix(1.,.55+.45*m2,smoothstep(2.,8.5,vWx.y)*step(abs(N.y),.5));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.115,.045),smoothstep(.62,.8,m1*.6+wxn(q*.9)*.4)*.55*smoothstep(3.,.0,vWx.y));
   if(abs(N.y)<.5)totalEmissiveRadiance=emissive*diffuseColor.rgb*vec3(2.3,1.55,.72)*exp(-vWx.y*.13)*(.45+.55*pow(.5+.5*cos(q.x*.52),1.5));else totalEmissiveRadiance=vec3(0.);
   N=abs(N.y)>.5?normalize(N+vec3(e.x-.5,0.,e.y-.5)*1.4):normalize(N+vec3(tg.x,0.,tg.y)*(e.x-.5)*1.6-vec3(0.,1.,0.)*(e.y-.5)*1.6);normal=normalize((viewMatrix*vec4(N,0.)).xyz);`],
  // still water: the moat and lakes mirror the sky, with small ripples
  lake:['sPlas','sDirt',`
   vec2 p=vWx.xz;float near=smoothstep(170.,8.,vViewPosition.z);vec3 a=texture2D(sDirt,p/5.2+vec2(uTm*.021,uTm*.013)).xyz,b=texture2D(sDirt,mat2(.8,.6,-.6,.8)*p/3.1-vec2(uTm*.017,-uTm*.026)).xyz;vec2 r=(a.xy+b.xy-1.)*(.10+.34*near);
   vec3 N=normalize(vec3(r.x,1.,r.y)),V=normalize(vWx-cameraPosition),R=reflect(V,N);R.y=abs(R.y);float f=.05+.95*pow(1.-max(dot(-V,N),0.),4.2),m=wxn(p*.05);vec3 sk=mix(uSh,uSt,pow(clamp(R.y*1.5,0.,1.),.6));
-  diffuseColor.rgb=mix(vec3(.030,.062,.040),vec3(.060,.085,.045),m)*(1.-f);totalEmissiveRadiance+=sk*f*.85+uSc*pow(max(dot(R,uSd),0.),220.)*2.2;normal=normalize((viewMatrix*vec4(N,0.)).xyz);`],
+#ifdef FX_REFL
+sk=mix(sk,fxR(r*vec2(.16,.30)*(.35+.65*near)),uRo*.96);f=mix(f,max(f,.30+.7*f),uRo);gF0=.03;gRf=.13;
+#endif
+  
+  diffuseColor.rgb=mix(vec3(.030,.062,.040),vec3(.060,.085,.045),m)*(1.-f);totalEmissiveRadiance+=sk*f*.92+uSc*pow(max(dot(R,uSd),0.),220.)*2.2;normal=normalize((viewMatrix*vec4(N,0.)).xyz);`],
  // paint, glass, chrome and lamps on vehicles: x holds the shine, y marks a lamp
  paint:['sPlas',`
   if(vS.x>.01){float gz=min(vS.x,1.);vec3 N=wn_(),V=normalize(vWx-cameraPosition),R=reflect(V,N);float nv=max(dot(-V,N),0.),f=.045+.8*pow(1.-nv,4.5);vec3 sk=mix(uSh,uSt,clamp(R.y*1.5,0.,1.)),en=mix(uSh*vec3(.26,.24,.22),sk,smoothstep(-.06,.10,R.y));
-   totalEmissiveRadiance+=en*(f*gz+.10*gz*gz)+uSc*(pow(max(dot(R,uSd),0.),mix(18.,160.,gz))*gz*1.5);diffuseColor.rgb*=1.-.25*gz*f;}
-  if(vS.y>.5)totalEmissiveRadiance+=vColor*uLm;`],
+   totalEmissiveRadiance+=en*(f*gz+.10*gz*gz);gRf=mix(.62,.17,gz)+.10*(wxn(vWx.xz*.7+vWx.y)-.5);gF0=.05;if(vS.x>1.2){gMt=.85;gF0=.6;}diffuseColor.rgb*=1.-.25*gz*f;}else{gRf=.78;gF0=.035;}
+  if(vS.y>.5)totalEmissiveRadiance+=vColor*uLm*1.7;`],
  // plain concrete and painted structures
  conc:['sPlas',`
-  vec3 N=wn_();vec2 tg=normalize(vec2(-N.z,N.x)+1e-5);bool v=abs(N.y)<.5;vec2 q=v?vec2(dot(vWx.xz,tg),vWx.y):vWx.xz;vec3 e=texture2D(sPlas,q/2.9).xyz;diffuseColor.rgb*=(.30+1.32*e.b)*(.86+.24*wxn(q*.4));
+  vec3 N=wn_();vec2 tg=normalize(vec2(-N.z,N.x)+1e-5);bool v=abs(N.y)<.5;vec2 q=v?vec2(dot(vWx.xz,tg),vWx.y):vWx.xz;vec3 e=texture2D(sPlas,q/2.9).xyz,o_=orm_(4,q/2.9);gAo=o_.g;gRf=o_.r;gF0=.04;diffuseColor.rgb*=(.30+1.32*e.b)*(.86+.24*wxn(q*.4));
   if(v)N=normalize(N+vec3(tg.x,0.,tg.y)*(e.x-.5)*.8-vec3(0.,1.,0.)*(e.y-.5)*.8);else N=normalize(N+vec3(e.x-.5,0.,e.y-.5)*.8);normal=normalize((viewMatrix*vec4(N,0.)).xyz);`]};
 const S2T={sDirt:'dirt',sGrass:'grass',sRoad:'road',sPave:'pave',sPlas:'plas',sWc:'wc',sWm:'wm',sWn:'wn',sStone:'stone'};
 // swap a plain material for a textured one, keeping its other settings
-function surf(m,kind){if(!RL.on)return m;const c=m.clone(),d=SURF[kind],g=d[d.length-1],n=d.slice(0,-1);c.map=null;c.emissiveMap=null;c.onBeforeCompile=s=>{for(const k of n)s.uniforms[k]={value:RL.T[S2T[k]]};s.uniforms.uSd=RL.u.sd;s.uniforms.uSc=RL.u.sc;s.uniforms.uSt=RL.u.st;s.uniforms.uSh=RL.u.sh;s.uniforms.uTm=WX.tm;s.uniforms.uLm=RL.u.lm;
+function surf(m,kind){if(!RL.on)return m;const c=m.clone(),d=SURF[kind],g=d[d.length-1],n=d.slice(0,-1);c.map=null;c.emissiveMap=null;c.onBeforeCompile=s=>{for(const k of n)s.uniforms[k]={value:RL.T[S2T[k]]};s.uniforms.uSd=RL.u.sd;s.uniforms.uSc=RL.u.sc;s.uniforms.uSt=RL.u.st;s.uniforms.uSh=RL.u.sh;s.uniforms.uTm=WX.tm;s.uniforms.uLm=RL.u.lm;const F_=FX.on;if(F_){s.uniforms.uOrm=FX.u.orm;s.uniforms.uRt=FX.u.rt;s.uniforms.uRm=FX.u.rm;s.uniforms.uRo=FX.u.on}const mir=F_&&/ground|road|pave|lake/.test(kind);
     s.vertexShader='varying vec2 vS;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvS=uv;');
-    s.fragmentShader='varying vec2 vS;uniform sampler2D '+n.join(',')+';uniform vec3 uSd,uSc,uSt,uSh;uniform float uTm,uLm;\n'+s.fragmentShader.replace('#ifndef WX_LAKE',(kind=='wall'||kind=='stone'||kind=='conc'||kind=='paint'?'#define wn_() normalize((vec4(normal,0.)*viewMatrix).xyz)\n':'')+(kind=='paint'?'':'#define WX_ROAD '+(kind=='road'?'1.':'0.'))+'\n{'+g+'}\n#ifndef WX_LAKE')};
+    s.fragmentShader=(mir?'#define FX_REFL\n':'')+(F_?FXG.orm:'#define orm_(l,u) vec3(.8,1.,.5)\n')+'varying vec2 vS;uniform sampler2D '+n.join(',')+';uniform vec3 uSd,uSc,uSt,uSh;uniform float uTm,uLm;\n'+s.fragmentShader.replace('void main() {',(mir?FXG.refl:'')+'void main() {').replace('#ifndef WX_LAKE',(kind=='wall'||kind=='stone'||kind=='conc'||kind=='paint'?'#define wn_() normalize((vec4(normal,0.)*viewMatrix).xyz)\n':'')+(kind=='paint'?'':'#define WX_ROAD '+(kind=='road'?'1.':'0.'))+'\n{'+g+'}\n#ifndef WX_LAKE')};
   c.customProgramCacheKey=()=>'surf-'+kind;return c}
 // haze glows towards the sun, and distance softens gradually
 if(RL.on){const L=THREE.ShaderLib.lambert;L.uniforms.uSd2=RL.u.sd;L.uniforms.uSc2={value:{r:0,g:0,b:0}};RL.hz=L.uniforms.uSc2;
   L.fragmentShader='uniform vec3 uSd2,uSc2;\n'+L.fragmentShader.replace('#include <fog_fragment>',`#ifdef USE_FOG
-   {float ff=smoothstep(fogNear*.25,fogFar,vFogDepth);ff=1.-(1.-ff)*exp(-vFogDepth*.0009);vec3 vd=normalize(vWx-cameraPosition);float g=pow(max(dot(vd,uSd2),0.),5.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+uSc2*g,ff);}
+   {float ff=smoothstep(fogNear*.25,fogFar,vFogDepth);ff=1.-(1.-ff)*exp(-vFogDepth*.0009);vec3 vd=normalize(vWx-cameraPosition);float g=pow(max(dot(vd,uSd2),0.),5.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+uSc2*g,clamp(ff,0.,1.));}
    #endif`)}
 function realMaterials(){if(!RL.on)return;rn.toneMapping=THREE.ACESFilmicToneMapping;rn.toneMappingExposure=1.12;rn.shadowMap.type=THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=1.6;
   M.ground=surf(M.flat,'ground');M.road=surf(M.flat,'road');M.pave=surf(M.flat,'pave');M.water=surf(M.water,'lake');M.wall=surf(M.wall,'wall');M.stone=surf(M.stone,'stone');M.conc=surf(M.plain,'conc');M.plain=surf(M.plain,'paint');M.inst=surf(M.inst,'paint');M.line.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#ifndef WX_LAKE','diffuseColor.rgb*=.92+.12*wxn(vWx.xz*1.3);\n#define WX_ROAD 1.\n#ifndef WX_LAKE')};initTrees()}

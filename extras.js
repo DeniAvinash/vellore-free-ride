@@ -18,8 +18,8 @@ function initRiver(){let L=W.flats.s.filter(s=>s.k).sort((a,b)=>b.L.length-a.L.l
   const g=new Geo(),fl=[],N=8,at=(p,k)=>{const v=k/N*2-1;return[[p.x+p.nx*p.hw*v,0,p.z+p.nz*p.hw*v],[p.s/len,v,p.s,v*p.hw]]};for(let i=1;i<RV.p.length;i++){const a=RV.p[i-1],b=RV.p[i];if(b.s-a.s>RV.step*1.5)continue;for(let k=0;k<N;k++){const A=at(a,k),B=at(b,k),c=at(b,k+1),e=at(a,k+1);const u=g.p.length;g.quad(A[0],e[0],c[0],B[0],[1,1,1]);for(const q of[A,e,c,A,c,B])fl.push(...q[1])}}
   const geo=g.make();geo.setAttribute('flow',new THREE.Float32BufferAttribute(fl,4));for(let i=0;i<geo.attributes.normal.count;i++)geo.attributes.normal.setXYZ(i,0,1,0);
   RV.t={value:0};RV.sun={value:new THREE.Color()};const m=new THREE.MeshLambertMaterial({depthTest:false,depthWrite:false,side:THREE.DoubleSide});m.defines={WX_RIVER:1};
-  m.onBeforeCompile=s=>{s.uniforms.mk={value:mask};s.uniforms.rp={value:rip};s.uniforms.tm=RV.t;s.uniforms.sc=RV.sun;s.vertexShader='attribute vec4 flow;varying vec4 vF;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvF=flow;');
-    s.fragmentShader='uniform sampler2D mk,rp;uniform float tm;uniform vec3 sc;varying vec4 vF;float gl;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  m.onBeforeCompile=s=>{s.uniforms.mk={value:mask};s.uniforms.rp={value:rip};s.uniforms.tm=RV.t;s.uniforms.sc=RV.sun;if(FX.on){s.uniforms.uRt=FX.u.rt;s.uniforms.uRm=FX.u.rm;s.uniforms.uRo=FX.u.on}s.vertexShader='attribute vec4 flow;varying vec4 vF;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvF=flow;');
+    s.fragmentShader='uniform sampler2D mk,rp;uniform float tm;uniform vec3 sc;varying vec4 vF;float gl;\n'+s.fragmentShader.replace('void main() {',(FX.on?FXG.refl:'')+'float rfW,rfG;\nvoid main() {').replace('#include <opaque_fragment>',FX.on?'{vec3 V=normalize(vWx-cameraPosition);float f=.05+.95*pow(1.-max(-V.y,0.),4.);f*=rfW*uRo;outgoingLight=mix(outgoingLight,fxR((vec2(gl,rfG)-.12)*vec2(.03,.05)),clamp(f*.9,0.,.92));}\n#include <opaque_fragment>':'#include <opaque_fragment>').replace('#include <map_fragment>',`
       vec2 q=vF.zw;float e=texture2D(rp,q/vec2(47.,31.)).r-.5,d=texture2D(mk,vec2(vF.x,vF.y*.5+.5)).r-.5+e*.13;
       vec2 w=vec2(texture2D(rp,q/70.).r,texture2D(rp,q/53.+.3).r)*3.;
       float a=texture2D(rp,vec2((q.x-tm*2.6)/26.,(q.y+w.x)/9.)).r,b=texture2D(rp,vec2((q.x-tm*1.7)/15.,(q.y-w.y)/6.5+.4)).r,r=(a+b)*.5;
@@ -28,7 +28,7 @@ function initRiver(){let L=W.flats.s.filter(s=>s.k).sort((a,b)=>b.L.length-a.L.l
       vec3 wat=mix(vec3(.40,.41,.27),vec3(.075,.20,.185),deep);wat*=.72+r*.62;
       float edge=smoothstep(.05,.0,abs(d-.016))*smoothstep(.5,.72,a);
       gl=wet*smoothstep(.62,.8,r)*(.35+deep*.5);wat=mix(wat,vec3(.85,.9,.86),edge*.45);
-      diffuseColor.rgb=mix(sand,wat,wet);`).replace('#include <opaque_fragment>','outgoingLight+=sc*gl*.55;\n#include <opaque_fragment>')};
+      diffuseColor.rgb=mix(sand,wat,wet);rfW=wet;rfG=r-.4;`).replace('#include <opaque_fragment>','outgoingLight+=sc*gl*.55;\n#include <opaque_fragment>')};
   const x=new THREE.Mesh(geo,m);x.renderOrder=-54.5;x.receiveShadow=true;scene.add(x)}
 function riverAt(x,z){let b=null,bd=1e9;for(const p of RV.p){const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=p}}if(!b||bd>700*700)return null;const tx=b.nz,tz=-b.nx,al=(x-b.x)*tx+(z-b.z)*tz,v=((x-b.x)*b.nx+(z-b.z)*b.nz)/b.hw;if(Math.abs(al)>60)return null;const i=clamp((b.s+al)/RV.len*(RV.nu-1),0,RV.nu-1),j=(v*.5+.5)*(RV.nv-1);return{v,f:Math.abs(v)<=1?RV.f[Math.round(j)*RV.nu+Math.round(i)]-RV.thr:-1,edge:(Math.abs(v)-1)*b.hw}}
 let wetNow=0,rivNear=0;function riverStep(dt){RV.t.value+=dt;RV.sun.value.copy(sun.color).multiplyScalar(.35+sun.intensity*.24);riverStep.t=(riverStep.t||0)-dt;if(riverStep.t<0){riverStep.t=.2;const r=riverAt(P.x,P.z);rivNear=r?clamp(1-Math.max(0,r.edge)/130,0,1):0;const w=r&&r.f>.012&&offRoadBy(P.x,P.z)>1.8?1:0;if(w&&!wetNow&&!P.foot)splash();wetNow=w}
