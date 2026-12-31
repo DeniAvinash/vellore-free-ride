@@ -105,6 +105,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #gp{position:absolute;left:50%;top:58%;width:220px;height:18px;margin-left:-110px;border-radius:9px;background:#24110fb8;overflow:hidden;border:2px solid var(--cream)}#gp::before{content:"";display:block;height:100%;width:calc(var(--m,.5)*100%);background:var(--y)}
 @media (max-height:520px){#map header,#cats,#mf{padding-block:3px}#map h2{font-size:18px}#pl{display:none}#job{top:12px;max-width:40vw}#area{top:98px;left:14px;right:60vw}#fuel{top:auto;bottom:152px;left:16px}#hud.gm #job{top:14px}#toast{top:30%}#tools{top:100px}#gb{bottom:10px}#start h1{font-size:54px}#start p{font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.pin span.nm{font-size:19px;font-weight:800;line-height:21px;letter-spacing:.02em}
 </style></head><body>
 <canvas id="c" aria-label="3D view of Vellore"></canvas>
 <section id="start">
@@ -128,7 +129,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <section id="map" hidden><header><h2>Where to?</h2><button id="mx">Close</button></header>
 <div id="cats"></div><div id="mw"><div id="ms"><div id="mc"><canvas></canvas><div id="pins"></div></div></div><div id="zz"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button></div><div id="mh" aria-live="polite"></div></div><div id="pl"></div>
 <div id="mf"><span id="mi">© OpenStreetMap contributors</span><button id="jump" disabled>Jump there</button></div></section>
-<script>GAME_VERSION="2026-12-31 07:11"</script>
+<script>GAME_VERSION="2026-12-31 07:21"</script>
 <script src="stats.js"></script>
 <script src="lib/three.min.js"></script>
 <script src="world.js"></script>
