@@ -54,7 +54,7 @@ function walkMat(){const m=new THREE.MeshLambertMaterial({vertexColors:true,side
 function pool(f,n,dog){if(RL.on&&!dog)return folkPool(f,n);const g=limbs(mk(f),dog),im=new THREE.InstancedMesh(g,M.walk,n);im.gait=new THREE.InstancedBufferAttribute(new Float32Array(n*2),2);g.setAttribute('gait',im.gait);im.castShadow=true;im.frustumCulled=false;scene.add(im);return im}
 
 let peds=[],dogs=[],sites=[];
-function initPeople(){M.walk=walkMat();if(RL.on){walker.o.clear();RL.fine=true;walker.im=folkPool(g=>manReal(g,"#eef0ec","#27406b","#a8734e"),1,true);RL.fine=false;walker.im.setMatrixAt(0,new THREE.Matrix4());walker.o.add(walker.im)}
+function initPeople(){M.walk=walkMat();if(HR.ok){walker.o.clear();walker.o.add(walker.hb=heroBody());heroStep(walker.hb,.01,0)}else if(RL.on){walker.o.clear();RL.fine=true;walker.im=folkPool(g=>manReal(g,"#eef0ec","#27406b","#a8734e"),1,true);RL.fine=false;walker.im.setMatrixAt(0,new THREE.Matrix4());walker.o.add(walker.im)}
   for(const[k,n,f,fm,sc]of LOOK){const im=pool(f,n);for(let i=0;i<n;i++)peds.push({k,im,sc,i,fem:fm==1||[10,11,13].includes(LOOK.findIndex(l=>l[2]==f)),x:0,z:-1e5,h:0,dead:1,ph:Math.random()*6,dodge:0,sp:.95+Math.random()*.4})}
   DOG.forEach(([c,b],q)=>{const a=pool(g=>dogGeo(g,c,b),1,1),l=q<3&&pool(g=>dogGeo(g,c,b,1),1,1);for(let i=0;i<1;i++)dogs.push({k:'dog',im:a,i,x:0,z:-1e5,h:0,dead:1,ph:i,dodge:0,sp:1.3+Math.random()*.7});for(let i=0;i<(l?1:0);i++)dogs.push({k:'dog',lie:1,im:l,i,x:0,z:-1e5,h:0,dead:1,ph:i,dodge:0,sp:0})});
   busStands();parkExtras();crowds();initAnimals();fillPlaces();fillMore();fillTown();initPlay();fillStations();fillFeast();fillStops();initCrossers()}
