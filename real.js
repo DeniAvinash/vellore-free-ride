@@ -2,16 +2,19 @@
 // Tree shapes were grown with EZ-Tree by Daniel Greenheck (MIT); the surfaces were made for this game.
 const TREES=[{"b":[0,4644],"l":[65016,4692]},{"b":[130704,5436],"l":[206808,4764]},{"b":[273504,1296],"l":[291648,1176]},{"b":[308112,540],"l":[315672,1224]},{"b":[332808,540],"l":[340368,1224]}];
 const RL={on:true,T:{},u:{sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color()},st:{value:new THREE.Color()},sh:{value:new THREE.Color()},lm:{value:0}},buf:null};
-// Three levels: low, high and ultra. Computers begin on ultra, phones and tablets on high. If the last run was cut off by the browser, begin one level lower, so the
-// page can never fall into a loop of loading and dying.
+// Three levels: low, high and ultra. Everyone begins on high, and only the player's own choice is remembered.
+// Closing the game is not a crash: only when the browser kills the page and it comes straight back, twice within ten minutes,
+// does it open one level lower, and just until it has run well for two minutes.
 const SMALL=matchMedia('(pointer:coarse)').matches;
-const LV=(()=>{const L=['low','high','ultra'],g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},p=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}},mem=/^vl:(\w+)/.exec(window.name||'');
-  const pick=g('vellore-level')||mem?.[1]||null;let n=L.indexOf(pick);if(n<0)n=SMALL?1:2;if(/low/.test(location.hash))n=0;
-  const q={pick:L.includes(pick)?pick:null,weak:false,set(v){p('vellore-level',v);p('vellore-ease');p('vellore-gfx');p('vellore-run');try{window.name='vl:'+v}catch(e){}}};
-  if(g('vellore-run')){if(n)q.set(L[--n]);else q.weak=true;q.fell=true}q.n=n;q.name=['Low','High','Ultra'][n];q.next=L[(n+1)%3];q.under=L[Math.max(0,n-1)];q.id=L[n];
-  // one quiet restart at a lower level is allowed, but never from a page that is itself a restart
-  q.drop=()=>{let t='';try{t=performance.getEntriesByType('navigation')[0].type}catch(e){}if(!n||q.pick||t=='reload')return false;q.set(q.under);location.reload();return true};
-  const mark=()=>document.hidden?p('vellore-run'):p('vellore-run','1');mark();document.addEventListener('visibilitychange',mark);addEventListener('pagehide',()=>p('vellore-run'));addEventListener('pageshow',mark);return q})();
+const LV=(()=>{const L=['low','high','ultra'],g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},p=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}},mem=/^vp:(\w+)/.exec(window.name||''),now=Date.now();
+  p('vellore-level');p('vellore-gfx');
+  const pick=g('vellore-pick')||mem?.[1]||null;let n=L.indexOf(pick);if(n<0)n=1;if(/low/.test(location.hash))n=0;
+  const q={pick:L.includes(pick)?pick:null,weak:false,set(v){p('vellore-pick',v);p('vellore-ease');p('vellore-run');p('vellore-falls');try{window.name='vp:'+v}catch(e){}}};
+  let[falls,when]=(g('vellore-falls')||'0,0').split(',').map(Number);if(!(now-when<6e5))falls=0;
+  const run=+g('vellore-run');if(run&&now-run<2e4){falls++;p('vellore-falls',falls+','+now)}
+  const down=falls>>1;if(down){q.fell=true;if(down>n)q.weak=true;n=Math.max(0,n-down)}
+  q.n=n;q.name=['Low','High','Ultra'][n];q.next=L[(n+1)%3];q.under=L[Math.max(0,n-1)];q.id=L[n];
+  const mark=()=>p('vellore-run',document.hidden?null:Date.now());mark();setInterval(mark,3000);setTimeout(()=>p('vellore-falls'),12e4);document.addEventListener('visibilitychange',mark);addEventListener('pagehide',()=>p('vellore-run'));addEventListener('pageshow',mark);return q})();
 RL.on=LV.n>0;
 function halve(i){const c=document.createElement('canvas');c.width=Math.max(1,i.width>>1);c.height=Math.max(1,i.height>>1);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);return c}
 // Once the city is built: smaller sign pictures on phones, and the page lets go of each shape and picture as soon as the graphics chip has it

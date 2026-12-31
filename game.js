@@ -225,7 +225,7 @@ $('go').onclick=go;$('gfx').textContent='Graphics: '+LV.name;$('gfx').onclick=()
 const setGfx=v=>LV.set(v);
 // time a few real frames before play starts, and settle on a picture this device can keep up with
 async function suit(){const gl=rn.getContext(),px=new Uint8Array(4),one=async()=>{await new Promise(r=>setTimeout(r));const t=performance.now();tick(.016);draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t};
-  const med=async()=>{await one();const q=await one();if(q<35)return q;const a=[q,await one(),await one()].sort((a,b)=>a-b);return a[1]};let ms=await med();window.SPEED={ms:Math.round(ms)};while(ms>38&&fxEase())ms=await med();if(ms<45)return;if(FX.on&&LV.drop()){$('go').textContent='Tuning for this device';await new Promise(()=>{})}
+  const med=async()=>{await one();const q=await one();if(q<35)return q;const a=[q,await one(),await one()].sort((a,b)=>a-b);return a[1]};let ms=await med();window.SPEED={ms:Math.round(ms)};while(ms>38&&fxEase())ms=await med();if(ms<45)return;
   if(PR>1){PRX=PR=1;rn.setPixelRatio(1);size();ms=await med()}if(ms>45){rn.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});ms=await med()}window.SPEED.eased=Math.round(ms);
   if(ms>70&&!RL.on){PRX=PR=.75;rn.setPixelRatio(.75);size()}}
 // if the device drops the 3D picture, say so instead of leaving a frozen screen
