@@ -178,10 +178,10 @@ function church(G,P){const w=C('#f7f3e8'),H=6.4;let b=0,ux=1,uz=0;P.forEach((a,i
   let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const p of P){const u=p[0]*ux+p[1]*uz,v=-p[0]*uz+p[1]*ux;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}const q=(u,v,y)=>[u*ux-v*uz,y,u*uz+v*ux],m=(v0+v1)/2,e=.6,y=H-.15,Y=H+Math.min(5.5,(v1-v0)*.36),t=C('#a4482b');u0-=e;u1+=e;v0-=e;v1+=e;G.quad(q(u1,m,Y),q(u1,v0,y),q(u0,v0,y),q(u0,m,Y),t);G.quad(q(u0,m,Y),q(u0,v1,y),q(u1,v1,y),q(u1,m,Y),t);G.tri(q(u0+e,m,Y),q(u0+e,v0,y),q(u0+e,v1,y),w);G.tri(q(u1-e,m,Y),q(u1-e,v1,y),q(u1-e,v0,y),w);
   for(const u of[u0+e,u1-e]){const p=q(u,m,0);G.box(p[0],Y-.1,p[2],.16,1.7,.16,'#ffffff');G.box(p[0],Y+.9,p[2],.9,.16,.16,'#ffffff',{r:Math.atan2(-ux,-uz)})}}
 const cl_=()=>false;
-function buildChunk(i,j){
+function*chunkGen(i,j){
   const b=W.bins.get(key(i+2000,j+2000)),ch={g:null,col:[],seg:[],tr:[],x:(i+.5)*CS,z:(j+.5)*CS};if(!b)return ch;
   srnd(i*7349+j*911+17);const G=new Geo(),S=new Geo(),T=new Geo(),lamps=[];
-  for(const r of b.e){const x=r[1]/10,z=r[2]/10,w=r[3]/10,d=r[4]/10,a=r[5]/1000,lv=r[6],f=-r[7],cl=r[8],c=Math.cos(a),s=Math.sin(a),at=(p,q)=>[x+c*p-s*q,z+s*p+c*q];
+  for(const r of b.e){yield;const x=r[1]/10,z=r[2]/10,w=r[3]/10,d=r[4]/10,a=r[5]/1000,lv=r[6],f=-r[7],cl=r[8],c=Math.cos(a),s=Math.sin(a),at=(p,q)=>[x+c*p-s*q,z+s*p+c*q];
     let P=[at(-w/2,-d/2),at(w/2,-d/2),at(w/2,d/2),at(-w/2,d/2)].reverse();ch.col.push(P);const k=C(rpick(PAINT)),h=lv*3.1;
     if(lv==1&&rnd()<.3){ // tiled roof house
       facade(G,P,0,3,k);const t=C(rpick(['#b5532f','#a4482b','#c2683d'])),e=.5,q=[at(-w/2-e,-d/2-e),at(w/2+e,-d/2-e),at(w/2+e,d/2+e),at(-w/2-e,d/2+e)],m=[at(-w/2-e,0),at(w/2+e,0)],y=2.8,Y=4.7;
@@ -192,7 +192,7 @@ function buildChunk(i,j){
           const U=[u,v,u,v-.25,u+.25,v-.25,u+.25,v];const fm=q==(n>>1)?r[9]:null;if(fm!=null)firmSign(ch,L,y0,y1,fm);else S.quad([L[0][0],y1,L[0][1]],[L[0][0],y0,L[0][1]],[L[1][0],y0,L[1][1]],[L[1][0],y1,L[1][1]],[1,1,1],U);
           const D0=at(o-sw/2,f*(d/2+.05)),D1=at(o+sw/2,f*(d/2+.05)),dk=C(rpick(['#3c3532','#51606b','#5a4334']));L.length;const z0=f>0?[D0,D1]:[D1,D0];shopFront(ch,z0,2.6,si,rnd(),fm!=null?KART[CITY.firms[fm][1]]??0:-1);if(rnd()<.6&&fm==null)shopGoods(G,at,o,f*d/2,f,si,a);if(rnd()<.45&&(ch.bk??=[]).length<8){const p=at(o+(rnd()-.5)*sw*.6,f*(d/2+2.2)),q=at(o+(rnd()-.5)*sw*.5,f*(d/2+1.35));if(offRoadBy(...p)>.8)ch.bk.push([...p,-a+(f>0?Math.PI:0)+(rnd()-.5)*.3]);else if(offRoadBy(...q)>.3)ch.bk.push([...q,-a+Math.PI/2])}
           const E0=at(o-sw/2,f*(d/2+1.5)),E1=at(o+sw/2,f*(d/2+1.5)),ak=C(rpick(['#d8262c','#1f7a8c','#f4a900','#2f8f4e','#e4e0d4']));G.quad([D0[0],2.72,D0[1]],[E0[0],2.3,E0[1]],[E1[0],2.3,E1[1]],[D1[0],2.72,D1[1]],ak)}}}}
-  for(const o of b.h){const P=o.P,k=C(o.hue?o.hue:o.white?'#fbf8ef':o.k==1?rpick(['#f3e3cf','#e9c9ac','#e7d6bd','#d98f6c']):o.k==2?'#f4ead8':rpick(PAINT)),h=o.lv*3.1;
+  for(const o of b.h){yield;const P=o.P,k=C(o.hue?o.hue:o.white?'#fbf8ef':o.k==1?rpick(['#f3e3cf','#e9c9ac','#e7d6bd','#d98f6c']):o.k==2?'#f4ead8':rpick(PAINT)),h=o.lv*3.1;
     if(o.rf==1){const t=C('#8fa7ad');G.poly(P,o.H,t,3.9,0);rim(G,P,3.5,.42,t);for(let i=0;i<P.length;i+=o.stand?2:Math.max(1,P.length>>2))G.box(P[i][0],0,P[i][1],.25,3.6,.25,'#8b8b88');continue}
     if(o.mine){ch.col.push(P);continue}
     if(o.church){ch.col.push(P);church(G,P);continue}
@@ -200,7 +200,7 @@ function buildChunk(i,j){
     const y=o.rf==2?5:0,H=Math.max(h,y+3.1);const fac=o.st&&!o.st.shop?(g,p,a,b,c)=>plainWalls(ch.pg??=new Geo(),p,a,b,o):facade;fac(G,P,y,H-y,k);rim(G,P,H,.8,k);for(const q of o.H){const Q=area(q)<0?[...q].reverse():q;fac(G,Q,y,H-y,k)}G.poly(P,o.H,C('#cfc3b2'),H,0);if(o.rf==2){G.poly(P,o.H,C('#a99c8c'),5,0)}
     if(o.st)(ch.ad??=[]).push(o);
     if(o.k==3){rim(G,P.map(p=>[lerp(p[0],o.c[0],-.01),lerp(p[1],o.c[1],-.01)]),3.1,.9,C(rpick(['#d8262c','#0c4f55','#f4a900','#8e1b6a'])))}}
-  for(const p of b.p)RL.on?plantTree(ch,p[0],p[1],G):tree(G,p[0],p[1]);
+  yield;for(const p of b.p)RL.on?plantTree(ch,p[0],p[1],G):tree(G,p[0],p[1]);
   for(const[a,c]of b.f){fortWall(T,a,c);ch.seg.push([a,c,2.6])}
   for(const[a,c]of b.q){sideWall(G,a,c,0,1.9,.3,C('#dccbb0'));ch.seg.push([a,c,.25])}
   for(const[a,c]of b.k||[]){sideWall(G,a,c,-.2,1.15,.28,C('#e6ddca'));ch.seg.push([a,c,.2])}
@@ -208,10 +208,10 @@ function buildChunk(i,j){
   for(const[x,z,h,y=0]of b.lamp){const dx=Math.sin(h),dz=Math.cos(h);G.box(x,y,z,.2,7.4,.2,'#8f8f8a',{tx:.6,tz:.6});G.box(x+dx*.9,y+7.3,z+dz*.9,.14,.12,2,'#8f8f8a',{r:h});lamps.push(x+dx*1.9,y+7.1,z+dz*1.9)}
   const g=new THREE.Group(),add=(q,m,sh)=>{if(q.p.length){const x=new THREE.Mesh(q.make(),m);x.castShadow=sh;x.receiveShadow=true;x.matrixAutoUpdate=false;g.add(x)}};
   if(!cl_(ch))for(const r of b.e)if(r[8]>1&&rnd()<.10&&(ch.bk??=[]).length<7){const a=r[5]/1000,w=r[3]/20,d=r[4]/20,f=-r[7],u=(rnd()-.5)*w,v=f*(d+1),p=[r[1]/10+Math.cos(a)*u-Math.sin(a)*v,r[2]/10+Math.sin(a)*u+Math.cos(a)*v];if(offRoadBy(...p)>.7)ch.bk.push([...p,-a+Math.PI/2])}
-  const wire=b.pole&&buildPoles(ch,b.pole,G);if(wire)g.add(wire);if(ch.bk)parkBikes(ch,ch.bk,g);if(ch.sh)add(ch.sh,M.shop,false);if(ch.fm)add(ch.fm,M.firm,false);
-  add(G,M.wall,true);add(S,M.sign,false);add(T,M.stone,true);
+  yield;const wire=b.pole&&buildPoles(ch,b.pole,G);if(wire)g.add(wire);yield;if(ch.bk)parkBikes(ch,ch.bk,g);yield;if(ch.sh)add(ch.sh,M.shop,false);if(ch.fm)add(ch.fm,M.firm,false);yield;
+  add(G,M.wall,true);yield;add(S,M.sign,false);add(T,M.stone,true);yield;
   if(lamps.length){const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(lamps,3));const p=new THREE.Points(q,M.glow);p.isLamp=true;g.add(p)}
-  if(ch.ad||ch.pg){const q=ch.pg||new Geo();ch.ad??=[];for(const o of ch.ad)adorn(o,q,g);add(q,M.plain,true)}
+  if(ch.ad||ch.pg){const q=ch.pg||new Geo();ch.ad??=[];for(const o of ch.ad){yield;adorn(o,q,g)}yield;add(q,M.plain,true)}
   ch.g=g;return ch}
 function placeLamps(){for(const e of W.edges){if(e.c>1)continue;for(let s=20;s<e.len;s+=42){let p,o=e.w/2+1;for(const k of[0,5,-5,10,-10]){p=along(e,s+k);if(kerbGap(p.x+p.fz*o,p.z-p.fx*o)>.4)break}if((!e.H||eH(e,s)<2.5)&&kerbGap(p.x+p.fz*o,p.z-p.fx*o)<=.4)continue;if(!e.H&&deckH(p.x+p.fz*o,p.z-p.fx*o)>.6||Math.hypot(p.x+1896,p.z-2286)<10)continue;bin(p.x+p.fz*o,p.z-p.fx*o).lamp.push([p.x+p.fz*o,p.z-p.fx*o,Math.atan2(-p.fz,p.fx),e.H?eH(e,s):0])}}}
 function along(e,s){s=clamp(s,0,e.len);let i=1;while(i<e.cum.length-1&&e.cum[i]<s)i++;const a=e.L[i-1],b=e.L[i],l=e.cum[i]-e.cum[i-1]||1,t=(s-e.cum[i-1])/l;return{x:lerp(a[0],b[0],t),z:lerp(a[1],b[1],t),fx:(b[0]-a[0])/l,fz:(b[1]-a[1])/l}}

@@ -63,8 +63,8 @@ function push(x,z,r,out){const on=onDeck(x,z,P.y),dk=deckPush(x,z,r,on);let hit=
     let bd=1e9,bx,bz;for(let i=0,j=Q.length-1;i<Q.length;j=i++){const a=Q[j],b=Q[i],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1),px=a[0]+dx*t,pz=a[1]+dz*t,d=Math.hypot(x-px,z-pz);if(d<bd){bd=d;bx=px;bz=pz}}
     if(Q.holes&&Q.holes.some(h=>inPoly(h,x,z)))return;const inside=inPoly(Q,x,z);if(!inside&&bd>=r)return;let nx=(x-bx)/(bd||1),nz=(z-bz)/(bd||1);if(inside){nx=-nx;nz=-nz;x=bx+nx*r;z=bz+nz*r}else{x=bx+nx*r;z=bz+nz*r}hit=[nx,nz]};
   for(let i=ci-1;i<=ci+1;i++)for(let j=cj-1;j<=cj+1;j++){const c=W.chunks.get(key(i+2000,j+2000));if(!c)continue;for(const q of c.col)poly(q);for(const s of c.seg)seg(s[0],s[1],s[2]+r)}
-  for(const q of W.solid)poly(q);out.x=x;out.z=z;return hit}
-function blocked(x,z){if(P.y>1.4&&onDeck(P.x,P.z,P.y))return false;const i=Math.floor(x/CS),j=Math.floor(z/CS);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const c=W.chunks.get(key(a+2000,b+2000));if(!c)continue;for(const q of c.col)if(q.bb?x>q.bb[0]&&x<q.bb[2]&&z>q.bb[1]&&z<q.bb[3]&&inPoly(q,x,z)&&!(q.holes&&q.holes.some(h=>inPoly(h,x,z))):inPoly(q,x,z))return true;for(const s of c.seg)if(s[2]>1){const dx=s[1][0]-s[0][0],dz=s[1][1]-s[0][1],t=clamp(((x-s[0][0])*dx+(z-s[0][1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-s[0][0]-dx*t,z-s[0][1]-dz*t)<s[2]+.3)return true}}return W.solid.some(q=>inPoly(q,x,z))}
+  for(const q of solidsAt(x,z))poly(q);out.x=x;out.z=z;return hit}
+function blocked(x,z){if(P.y>1.4&&onDeck(P.x,P.z,P.y))return false;const i=Math.floor(x/CS),j=Math.floor(z/CS);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const c=W.chunks.get(key(a+2000,b+2000));if(!c)continue;for(const q of c.col)if(q.bb?x>q.bb[0]&&x<q.bb[2]&&z>q.bb[1]&&z<q.bb[3]&&inPoly(q,x,z)&&!(q.holes&&q.holes.some(h=>inPoly(h,x,z))):inPoly(q,x,z))return true;for(const s of c.seg)if(s[2]>1){const dx=s[1][0]-s[0][0],dz=s[1][1]-s[0][1],t=clamp(((x-s[0][0])*dx+(z-s[0][1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-s[0][0]-dx*t,z-s[0][1]-dz*t)<s[2]+.3)return true}}return solidHit(x,z)}
 
 // ---- traffic and people: instanced, kept near the player
 // type, count, livery, 1: only near a bus stand, 2: a school, 3: the hospital
@@ -153,7 +153,7 @@ function camera(dt,snap){const s=SP[P.foot?'foot':P.type],y=P.y;let[dist,hgt]=s.
 const VR=4;let queue=[];
 function chunks(max){const ci=Math.floor(P.x/CS),cj=Math.floor(P.z/CS);if(chunks.k!=ci+','+cj){chunks.k=ci+','+cj;queue=[];for(let i=-VR;i<=VR;i++)for(let j=-VR;j<=VR;j++){const k=key(ci+i+2000,cj+j+2000);if(i*i+j*j<=VR*VR+2&&!W.chunks.has(k))queue.push([i*i+j*j,ci+i,cj+j,k])}queue.sort((a,b)=>a[0]-b[0]);
     for(const[k,c]of W.chunks)if(Math.hypot(c.x-P.x,c.z-P.z)>(VR+2.2)*CS){if(c.g){scene.remove(c.g);c.g.traverse(o=>o.geometry&&o.geometry.dispose())}W.chunks.delete(k)}}
-  while(max-->0&&queue.length){const[,i,j,k]=queue.shift(),c=buildChunk(i,j);W.chunks.set(k,c);if(c.g){scene.add(c.g);c.g.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)letGo(o.geometry)})}}}
+  if(max<2)return chunkSome(SMALL?2.5:4);if(CG)chunkSome(1e9);while(max-->0&&queue.length){const[,i,j,k]=queue.shift();putChunk(k,buildChunk(i,j))}}
 
 // ---- maps
 let base=null;const MP=.25;
@@ -207,16 +207,16 @@ $('brad').onclick=()=>{audio();tune((radio+1)%3);$('brad').textContent=['Radio',
 let last=0,fps=[],acc={m:0,t:0};
 let slips=0;
 function frame(now){requestAnimationFrame(frame);if(document.hidden)return;let dt=clamp((now-last)/1000,0,.25);last=now;if(paused&&started){fps=[];return engine()}try{tick(dt)}catch(e){if(slips++<3)setTimeout(()=>{throw e})}draw();
-  fps.push(now);if(fps.length>70||fps.length>5&&now-fps[0]>3500){const f=(fps.length-1)*1000/(now-fps[0]);fps=[];frame.sl=f<30?(frame.sl||0)+1:0;if(f<30&&FX.on&&FX.tier){if(frame.sl>1||f<16){frame.sl=0;fxEase()}}else if(f<24&&PR>1){PRX=PR=Math.max(1,PR-(f<14?1:.25));frame.ok=0;rn.setPixelRatio(PR);size()}else if(RL.on&&!frame.hint&&(FX.on?f<22:f<18&&!rn.shadowMap.enabled)){const dn=LV.under=='low'?'Low':'High';frame.hint=1;if(!GM&&started)sheet('Running slowly?',[{t:'Switch to '+dn+' graphics',d:'Smoother on this device. Your cash is kept, the ride starts again',f:()=>{setGfx(LV.under);location.reload()}},{t:'Keep '+LV.name+' graphics',d:'You can change this on the home screen',f(){}}])}else if(f<20&&rn.shadowMap.enabled){rn.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}
+  fps.push(now);if(fps.length>70||fps.length>5&&now-fps[0]>3500){const f=(fps.length-1)*1000/(now-fps[0]);fps=[];frame.sl=f<30?(frame.sl||0)+1:0;if(f<30&&FX.on&&FX.tier){if(frame.sl>1||f<16){frame.sl=0;fxEase()}}else if(f<(SMALL?46:24)&&PR>1){PRX=PR=Math.max(1,PR-(f<14?1:.25));frame.ok=0;rn.setPixelRatio(PR);size()}else if(RL.on&&!frame.hint&&(FX.on?f<22:f<18&&!rn.shadowMap.enabled)){const dn=LV.under=='low'?'Low':'High';frame.hint=1;if(!GM&&started)sheet('Running slowly?',[{t:'Switch to '+dn+' graphics',d:'Smoother on this device. Your cash is kept, the ride starts again',f:()=>{setGfx(LV.under);location.reload()}},{t:'Keep '+LV.name+' graphics',d:'You can change this on the home screen',f(){}}])}else if(f<20&&rn.shadowMap.enabled){rn.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}
 function tick(dt){const n=Math.max(1,Math.ceil(dt/.05-.01));for(let i=0;i<n;i++)sim(dt/n);show(dt)}
 function sim(dt){T+=dt;tod=(tod+dt/45)%24;
   if(started){if(GM)gameStep(dt);else{P.foot?walk(dt):drive(dt);jobs(dt);fuelStep(dt)}}festStep(dt);hillFlag();
   trainStep(dt);gateStep(dt);traffic(dt);people(dt);riverStep(dt);partyStep(dt);gamesStep(dt)}
 function show(dt){flagStep();sitesStep(dt);cityStep(dt);posterM.emissiveIntensity=night*.8;{const f=Math.sin(T*15)>0;FL&&(FL[0].color.set(f?'#ff2020':'#4a0c0c'),FL[1].color.set(f?'#101c50':'#3a6bff'));for(const r of rides)if(r.b.lt)for(const x of r.b.lt)x.visible=siren.on&&r==me&&!P.foot}chunks(1);treesStep();
   if(GM)GM.cam(dt);else if(started)camera(dt);else{const a=2.5+Math.sin(T*.13)*.5,d=7.4,y=P.y;cam.position.set(P.x+Math.sin(P.h+a)*d,y+1.7,P.z+Math.cos(P.h+a)*d);cam.lookAt(P.x,y+(cam.aspect<1?1.5:1.1),P.z);yawT=P.h}
-  folkStep();scatterStep(dt);wxStep(dt);sky(P.x,P.z);dome.position.copy(cam.position);const f=P.foot?yawT:P.h;head.position.set(P.x+Math.sin(f)*1.2,P.y+1.3,P.z+Math.cos(f)*1.2);head.target.position.set(P.x+Math.sin(f)*22,P.y,P.z+Math.cos(f)*22);if(P.foot)head.intensity=0;
+  folkStep();liteStep();scatterStep(dt);wxStep(dt);sky(P.x,P.z);dome.position.copy(cam.position);const f=P.foot?yawT:P.h;head.position.set(P.x+Math.sin(f)*1.2,P.y+1.3,P.z+Math.cos(f)*1.2);head.target.position.set(P.x+Math.sin(f)*22,P.y,P.z+Math.cos(f)*22);if(P.foot)head.intensity=0;
   for(const r of rides)r.o.visible=Math.hypot(r.x-P.x,r.z-P.z)<450;
-  engine();music();street(dt);acc.m-=dt;acc.t-=dt;if(started&&acc.m<0){acc.m=.07;mini()}
+  engine();music();street(dt);acc.m-=dt;acc.t-=dt;if(started&&acc.m<0){acc.m=SMALL?.1:.07;mini()}
   if(acc.t<0){acc.t=.3;doTags();if(started){let b=null,d=1e9;for(const p of PLACES){const q=Math.hypot(p.x-P.x,p.z-P.z);if(q<d){d=q;b=p}}roadTxt((roadNow&&roadNow.d<25&&roadNow.e.n?roadNow.e.n+', ':'')+(d<900?'near '+b.en:'Vellore'));const h=tod|0,m=(tod%1*60|0);$('clock').textContent=((h+11)%12+1)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm');if(P.foot){const r=closest();$('use').textContent=r?'Get in '+SP[r.type].s:'Get in';$('use').classList.toggle('dn',!!r);$('use').classList.toggle('no',!r)}else $('use').classList.remove('dn','no')}}
   if(started&&!GM)$('speed').textContent=P.foot?'On foot':Math.round(Math.abs(P.v)*3.6)+' km/h'}
 function go(){if(started)return;audio();if(AC&&AC.state=='suspended')AC.resume();started=true;paused=false;$('start').hidden=true;$('hud').hidden=false;camera(.01,true);money(0);const tch=matchMedia('(pointer:coarse)').matches;say('வணக்கம்!',tch?'Hold Gas to ride. Drag the round pad to steer':'Hold the up arrow to ride. Left and right to steer',5200);setTimeout(()=>{if(!paused&&!GM&&!TSK&&!job)say('Yellow rings are fares','Stop beside one to pick up a passenger',4200)},14000)}
@@ -242,7 +242,7 @@ async function boot(st){try{const pics=Promise.all([loadReal(),loadOrm().catch(e
     // water tractors waiting at the roadside
     for(const q of['Palar Bridge','Sathuvachari','Town Station','CMC Hospital']){const p=PLACES.find(p=>p.en==q);if(p?.rx==null)continue;for(let t=0;t<30;t++){const a=t*2.4,n=nearRoad(p.rx+Math.cos(a)*(45+t*4),p.rz+Math.sin(a)*(45+t*4),e=>e.ok&&!e.H&&e.w>=5&&e.len>20);if(!n)continue;const o=n.e.w/2+1.7,x=n.x+Math.cos(n.h)*o,z=n.z-Math.sin(n.h)*o,at=k=>[x+Math.sin(n.h)*k,z+Math.cos(n.h)*k];if([-3.6,-1.8,0,1.8,3.4].some(k=>occupied(...at(k))||offRoadBy(...at(k))<1)||rides.some(r=>Math.hypot(r.x-x,r.z-z)<8))continue;const v=ride('tractor');Object.assign(v,{x,z,h:n.h,y:HH(x,z)});place(v);rides.push(v);break}}
     {const a=parkExtras.own;if(a){const v=ride('amb');Object.assign(v,a);v.y=0;place(v);rides.push(v)}}
-    xmasPlan();if(st?.x!=null)goTo(st.x,st.z);else goTo(-2362,2470);if(st?.h!=null)P.h=me.h=st.h;initTodo();festBoot();lean();
+    xmasPlan();if(st?.x!=null)goTo(st.x,st.z);else goTo(-2362,2470);if(st?.h!=null)P.h=me.h=st.h;initTodo();festBoot();lean();initLite();
     $('go').textContent='Almost ready';await new Promise(r=>setTimeout(r,30));if(!st?.on)await suit().catch(()=>{});last=performance.now();requestAnimationFrame(frame);$('go').textContent='Start riding';$('go').disabled=false;if(st?.on)go();
   }catch(e){console.error(e);window.onLoadFail?.(e);$('go').textContent='Could not load';$('intro').textContent='The game could not start: '+e.message+'. Reload the page to try again.'}}
 boot();
