@@ -5,13 +5,13 @@ const JWL=[
  {n:'Ramraj Cotton',ta:'ராம்ராஜ் காட்டன்',x:-2042,z:1913,a:'#f7f6f0',b:'#1d4f91',t:'#c9a24a',k:'white',c:'flat',lv:3},
  {n:'Khazana Jewellery',ta:'கஜானா ஜுவல்லரி',x:-2212,z:3503,j:1,a:'#f2ead8',b:'#8a1c2c',t:'#c9993a',k:'lattice',c:'step',lv:4},
  {n:'Lalithaa Jewellery',ta:'லலிதா ஜுவல்லரி',x:-2202,z:3489,j:1,a:'#fbf6ea',b:'#b3142a',t:'#d9a83c',k:'fins',c:'arch',lv:5},
- {n:'Kalyan Jewellers',ta:'கல்யாண் ஜுவல்லர்ஸ்',x:-1500,z:1164,j:1,a:'#e9dcc2',b:'#6b1420',t:'#d8b25a',k:'arches',c:'dome',lv:4},
+ {n:'Kalyan Jewellers',ta:'கல்யாண் ஜுவல்லர்ஸ்',x:-2136,z:3352,j:1,open:1,a:'#e9dcc2',b:'#6b1420',t:'#d8b25a',k:'arches',c:'dome',lv:4},
  {n:'Max Fashion',ta:'மேக்ஸ் ஃபேஷன்',x:-2234,z:3672,a:'#f4f6f8',b:'#1b3f8f',t:'#e8402c',k:'bands',c:'flat',lv:3},
  {n:'Manyavar',ta:'மான்யவர்',x:-2226,z:3578,a:'#5a1a1e',b:'#c79a4a',t:'#f1dfb8',k:'arches',c:'flat',lv:3},
  {n:'Trends',ta:'ட்ரெண்ட்ஸ்',x:-2239,z:3941,a:'#ffffff',b:'#d6243c',t:'#2b2f36',k:'glass',c:'step',lv:3},
  {n:'Malabar Gold & Diamonds',ta:'மலபார் கோல்டு',x:-2241,z:3775,j:1,a:'#3b0f1c',b:'#e0b04a',t:'#f8e7bd',k:'lattice',c:'arch',lv:4},
  {n:'Joyalukkas',ta:'ஜோய்ஆலுக்காஸ்',x:-2208,z:3874,j:1,a:'#f6efe2',b:'#a8182c',t:'#cf9f3c',k:'glass',c:'dome',lv:5},
- {n:'Tanishq',ta:'தனிஷ்க்',x:-1474,z:1109,j:1,a:'#efe6d6',b:'#7c2230',t:'#b98b46',k:'fins',c:'flat',lv:3},
+ {n:'Tanishq',ta:'தனிஷ்க்',x:-2146,z:3384,j:1,open:1,a:'#efe6d6',b:'#7c2230',t:'#b98b46',k:'fins',c:'flat',lv:3},
  {n:'India Silk House',ta:'இந்தியா சில்க் ஹவுஸ்',x:-2120,z:3190,a:'#0f5a50',b:'#e6b23c',t:'#fff1cf',k:'drapes',c:'arch',lv:3},
  {n:'Darling Residency',ta:'டார்லிங் ரெசிடென்சி',x:-2208,z:4084,hot:1,a:'#f3e9d6',b:'#8a5a2c',t:'#5d6b3c',k:'rooms',c:'step',lv:5},
  {n:'Barbeque Nation',ta:'பார்பெக்யூ நேஷன்',x:-2244,z:3953,hot:1,a:'#2b2422',b:'#e2571e',t:'#f2c04a',k:'glass',c:'flat',lv:3},
@@ -28,7 +28,9 @@ function clearFront(o,min=8,max=42){const f=roadWall(o,min),t=f.l/2,n=nearRoad(.
   const c=f.at(t,d/2),i0=Math.floor(c[0]/CS)+2000,j0=Math.floor(c[1]/CS)+2000;for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++){const b=W.bins.get(key(i,j));if(b)b.e=b.e.filter(r=>{const x=r[1]/10-f.at(t)[0],z=r[2]/10-f.at(t)[1],u=x*f.dx+z*f.dz,v=x*f.ox+z*f.oz,m=Math.max(Math.abs(r[3]),Math.abs(r[4]))/20;return!(Math.abs(u)<t+m&&v>-1&&v<d+m)})}}
 const plotNear=(s,Z,R)=>R.some(r=>plot(s,Z,[r]));
 function planShops(){for(const k of['grt','kum','baq'])if(REAL[k])clearFront(REAL[k]);
-  for(const s of JWL)if(plotNear(s,s.hot&&s.lv<3?[[22,18],[18,15],[15,13]]:[[26,21],[22,18],[18,15],[15,13]],[2,20,45,90,160])){s.w=s.L-2.5;s.d=Math.min(13,s.D-5);s.v=s.D-s.d-.8;addBuilding(s,-s.w/2,s.w/2,s.v,s.v+s.d,s.lv,1);const o=W.named[W.named.length-1];o.mine=1;o.st=null}
+  for(const s of JWL)if(plotNear(s,s.hot&&s.lv<3?[[22,18],[18,15],[15,13]]:[[26,21],[22,18],[18,15],[15,13]],[2,20,45,90,160])){s.w=s.L-2.5;s.d=Math.min(13,s.D-5);s.v=s.D-s.d-.8;addBuilding(s,-s.w/2,s.w/2,s.v,s.v+s.d,s.lv,1);const o=W.named[W.named.length-1];o.mine=1;o.st=null;
+    // no roadside tree in front, or just before it on either side
+    if(s.open){const w=s.L/2+24,Q=[[-w,-3],[w,-3],[w,s.D],[-w,s.D]].map(v=>s.at(...v));for(const b of W.bins.values())if(b.p.length)b.p=b.p.filter(p=>!inPoly(Q,p[0],p[1]))}}
   for(const s of CIN)if(s.ok&&CINX[s.n]){const o=s.bld||W.named.find(o=>o.n==s.n&&o.P);if(!o)continue;s.sty=CINX[s.n];s.bld=o;o.mine=1;o.st=null}planCare();planCivic();planRiviera()}
 const frontOf=(s,w,v)=>{const a=s.at(-w/2,v),b=s.at(w/2,v),f=wallOf(a,b);return f.ox*s.nx+f.oz*s.nz>0?wallOf(b,a):f};
 // a lettered board that fits its words to the width; first line large
