@@ -1,6 +1,6 @@
 // Mosques and petrol bunks: yards, buildings and the people there.
 const MOS=[{n:'Mosque',x:-2197,z:3064,own:1},{n:'Mosque',x:125,z:1031},{n:'Double Road Masjid',x:1404,z:618}];
-const BUNK=[['Bharat Petroleum',-1605,-2265],['Indian Oil',-1612,-1808],['Petrol bunk',-1694,-1127],['Propel',-1843,311],['Bharat Petroleum',-2014,1638],['Petrol bunk',-2443,1706],['HP',-2546,1948],['Petrol bunk',183,-2625],['Indian Oil',2638,369],['Petrol bunk',3537,-2683]].map(([n,x,z])=>({n,x,z}));
+const BUNK=[['Bharat Petroleum',-1605,-2265],['Indian Oil',-1612,-1808,1],['Petrol bunk',-1694,-1127],['Propel',-1843,311],['Bharat Petroleum',-2014,1638],['Petrol bunk',-2443,1706],['HP',-2546,1948],['Petrol bunk',183,-2625],['Indian Oil',2638,369],['Petrol bunk',3537,-2683]].map(([n,x,z,key])=>({n,x,z,key}));
 function planMore(){for(const s of MOS)if(s.own){if(front(s))s.bld.white=1}else if(plot(s,[[30,30],[25,26],[20,22]],[30,60,110]))s.wall=s.D-12;
   for(const s of BUNK)plot(s,[[34,24],[28,21],[23,18]],[30,60,110])}
 
@@ -23,6 +23,8 @@ function dressMore(){const lamp=[],add=(G,p,h)=>{const o=new THREE.Mesh(G.make()
   const V={auto:[],bike:[],car:[]};BUNK.forEach((s,i)=>{if(!s.ok)return;const c=BC[i%5],w=s.L*.68,d=s.D>22?10:8.4,v=s.D*.42,p=s.at(0,v);add(canopy(w,d,c),p,s.h);const G=new Geo();s.pumps=[];
     for(const q of[-1,1]){const u=q*w*.27;G.box(u,0,0,3.4,.18,1.2,'#d9d4c6');G.box(u-1.5,.18,0,.4,4.4,.4,'#c9ccca');G.box(u+1.5,.18,0,.4,4.4,.4,'#c9ccca');pump(G,u-.5,0,c);pump(G,u+.55,0,c);const m=[p[0]+Math.cos(s.h)*u,p[1]-Math.sin(s.h)*u];sol(m,s.h,3.6,1.2);s.pumps.push(m);lamp.push(m[0],4.3,m[1])}add(G,p,s.h);
     const O=new Geo(),ow=Math.min(9,s.L*.3);O.box(0,0,0,ow,3.1,3.6,'#f4efe2');O.box(0,3.1,0,ow+.4,.35,4,c);O.box(-ow*.2,.9,1.82,ow*.42,1.4,.06,'#4a6a76');O.box(ow*.28,0,1.82,1.1,2.3,.06,'#3a4a50');const op=s.at(0,s.D-2.6);add(O,op,s.h);sol(op,s.h,ow+.2,3.8);
+    // a tall sign square to the road, so it is seen from far off both ways
+    {const t=s.at(-s.L/2+1.8,2.1),T=new Geo();for(const o of[-1.5,1.5]){const q=s.at(-s.L/2+1.8,2.1+o);T.box(q[0],0,q[1],.2,5.1,.2,'#d9dcde')}add(T,[0,0],0);board(scene,['பெட்ரோல்','PETROL',s.n=='Petrol bunk'?'24 மணி':s.n],t[0],5.05,t[1],s.h+Math.PI/2,3.8,3.5,c,'#fff',false)}
     const b=s.at(s.L/2-2.2,.7);board(scene,['பெட்ரோல் பங்க்',s.n=='Petrol bunk'?'PETROL BUNK':s.n],b[0],3.4,b[1],s.h,3.8,1.7,c,'#fff');
     const car=(t,u,o,k)=>{const m=[p[0]+Math.cos(s.h)*u+Math.sin(s.h)*o,p[1]-Math.sin(s.h)*u+Math.cos(s.h)*o],h=s.h+(k>0?Math.PI/2:-Math.PI/2);V[t].push({x:m[0],z:m[1],h});W.solid.push(rectAt(m[0],m[1],h,SP[t].w+.1,SP[t].len*2.1))};
     car(i%3==0?'car':'auto',-w*.27,2.1,1);car('bike',w*.27+.4,1.5,1);if(i%2==0)car('bike',w*.27-1.7,1.5,1);car(i%3==1?'car':'auto',w*.27,-2.1,-1)});
